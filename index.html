@@ -302,6 +302,136 @@ const BUILTIN={
   ]
 };
 
+// ===== built-in review: Unit 4 Linear Equations (pages 1–10) =====
+const LW={xmin:-5,xmax:5,ymin:-5,ymax:5};
+function ln(m,b,w=LW){let x1=w.xmin,x2=w.xmax;if(m!==0){const xa=(w.ymin-b)/m,xb=(w.ymax-b)/m;x1=Math.max(x1,Math.min(xa,xb));x2=Math.min(x2,Math.max(xa,xb));}return [x1,m*x1+b,x2,m*x2+b,'a','a'];}
+const gr=(segs,pts,w=LW)=>({...w,segs,pts:pts||[]});
+const PARENT=gr([ln(1,0)]);
+const perpQ=(s,a,steps)=>({l:5,t:'example',q:`Find the perpendicular slope to m = ${s}.`,a:`⊥ m = ${a}`,steps});
+const sn=v=>v===0.5?'½':v<0?'−'+(-v):String(v);
+const tf=(n,a,m,b)=>({l:8,t:'example',q:`f(x) = x is shown. Describe the transformation ${n}, and give its slope and y-intercept.`,graph:PARENT,a:`${a} · m = ${sn(m)}, b = ${sn(b)}`,agraph:gr([ln(m,b)])});
+const UNIT4={
+  id:'alg1-unit4-linear',title:'Unit 4: Linear Equations',sub:'Algebra 1 · Unit 4 guided notes, pages 1–10',
+  lessons:['Slope from Linear Equations','Point-Slope Form','Standard Form','Graphing Linear Equations','Applications','Parallel & Perpendicular Lines','Parallel Lines & Equations','Perpendicular Lines & Equations','Transformations'],
+  cards:[
+  {l:0,t:'vocab',q:'The easiest form of a linear equation to find the slope from is ___ form. To get an equation in this form, solve for ___. Then the ___ of x is the slope.',blanks:['slope-intercept','y','coefficient'],hint:'y = mx + b → m = slope'},
+  {l:0,t:'example',q:'Find the slope: 3y = 6x + 15',a:'y = 2x + 5, so m = 2',steps:['Divide every term by 3.','y = 2x + 5']},
+  {l:0,t:'example',q:'Find the slope: −y = −4x + 7',a:'y = 4x − 7, so m = 4',steps:['Divide every term by −1.','y = 4x − 7']},
+  {l:0,t:'example',q:'Find the slope: ⅖y = 2x − 12',a:'y = 5x − 30, so m = 5',steps:['Multiply both sides by 5/2, the reciprocal of ⅖.','y = 5x − 30']},
+  {l:0,t:'example',q:'Find the slope: y − 3 = 2(x + 1)',a:'y = 2x + 5, so m = 2',steps:['Distribute: y − 3 = 2x + 2','Add 3: y = 2x + 5']},
+  {l:0,t:'example',q:'Find the slope: 4y + 2 = 5x − 3',a:'y = (5/4)x − 5/4, so m = 5/4',steps:['Subtract 2: 4y = 5x − 5','Divide by 4: y = (5/4)x − 5/4']},
+  {l:0,t:'example',q:'Find the slope: 3(x − 1) = −y + 2x',a:'y = −x + 3, so m = −1',steps:['Distribute: 3x − 3 = −y + 2x','Subtract 2x: x − 3 = −y','Divide by −1: y = −x + 3']},
+  {l:0,t:'example',q:'Find the slope: x − 5y = 20',a:'y = ⅕x − 4, so m = ⅕',steps:['Subtract x: −5y = −x + 20','Divide by −5: y = ⅕x − 4']},
+  {l:0,t:'example',q:'Find the slope: 3x + 6y = 9',a:'y = −½x + 3/2, so m = −½',steps:['Subtract 3x: 6y = −3x + 9','Divide by 6: y = −½x + 3/2']},
+  {l:0,t:'example',q:'Find the slope: x = −½y − 3',a:'y = −2x − 6, so m = −2',steps:['Add 3: x + 3 = −½y','Multiply both sides by −2: −2x − 6 = y']},
+
+  {l:1,t:'vocab',q:'Point-slope form is a form of a linear equation written with the ___ (m) and a ___ (x₁, y₁).',blanks:['slope','point'],hint:'y − y₁ = m(x − x₁)'},
+  {l:1,t:'example',q:'What are the point and slope? y − 10 = 3(x − 5)',a:'Point (5, 10), slope 3',steps:['Match it to y − y₁ = m(x − x₁).','x₁ = 5, y₁ = 10, m = 3']},
+  {l:1,t:'example',q:'What are the point and slope? y + 2 = −(x + 5)',a:'Point (−5, −2), slope −1',steps:['y + 2 means y − (−2), so y₁ = −2.','x + 5 means x − (−5), so x₁ = −5.','The − in front means m = −1.']},
+  {l:1,t:'example',q:'What are the point and slope? y = −⅓(x − 18)',a:'Point (18, 0), slope −⅓',steps:['y is the same as y − 0, so y₁ = 0.','x₁ = 18 and m = −⅓']},
+  {l:1,t:'example',q:'Write an equation in point-slope form of a line that goes through (3, 5) and has a slope of 6.',a:'y − 5 = 6(x − 3)',steps:['Start with y − y₁ = m(x − x₁).','Plug in m = 6, x₁ = 3, y₁ = 5.']},
+  {l:1,t:'example',q:'Write an equation in point-slope form of a line that goes through (−9, −3) and has a slope of −½.',a:'y + 3 = −½(x + 9)',steps:['y − (−3) = −½(x − (−9))','Simplify the double negatives: y + 3 = −½(x + 9)']},
+  {l:1,t:'example',q:'Write an equation in point-slope form of a line that goes through (6, −7) and has a slope of 1.',a:'y + 7 = x − 6',steps:['y − (−7) = 1(x − 6)','y + 7 = x − 6']},
+  {l:1,t:'rule',q:'To write an equation from two points, find the slope with the ___ if it is not given.',blanks:['slope formula'],hint:'m = (y₂ − y₁) / (x₂ − x₁)'},
+  {l:1,t:'example',q:'Write an equation in point-slope form of a line that goes through (2, 4) and (3, 6).',a:'y − 4 = 2(x − 2)',steps:['m = (6 − 4) / (3 − 2) = 2/1 = 2','Use the point (2, 4): y − 4 = 2(x − 2)']},
+  {l:1,t:'example',q:'Write an equation in point-slope form of a line that goes through (−8, −10) and (−4, −11).',a:'y + 11 = −¼(x + 4)',steps:['m = (−11 + 10) / (−4 + 8) = −1/4','Use the point (−4, −11): y + 11 = −¼(x + 4)'],hint:'Using (−8, −10) is also correct: y + 10 = −¼(x + 8).'},
+  {l:1,t:'example',q:'Write an equation in point-slope form of the function in the table: (1, −5), (1.25, −4.5), (1.5, −4), (1.75, −3.5), (2, −3).',a:'y + 5 = 2(x − 1)',steps:['Pick two points: (1, −5) and (2, −3).','m = (−3 + 5) / (2 − 1) = 2','y + 5 = 2(x − 1)']},
+  {l:1,t:'example',q:'Write an equation in point-slope form of the graphed line.',graph:gr([ln(1/3,-4/3)],[[1,-1,'c'],[4,0,'c']]),a:'y + 1 = ⅓(x − 1)',steps:['Pick a point on the line: (1, −1).','Count rise over run: up 1, right 3, so m = ⅓.','y + 1 = ⅓(x − 1)']},
+
+  {l:2,t:'vocab',q:'Standard form of a linear equation is Ax + By = C, where A, B and C are ___ and A is a ___ number.',blanks:['integers','positive']},
+  {l:2,t:'example',q:'Convert to standard form: y = 2x + 10',a:'2x − y = −10',steps:['Subtract 2x: −2x + y = 10','Multiply by −1 so A is positive: 2x − y = −10']},
+  {l:2,t:'example',q:'Convert to standard form: y = ¾x − 2',a:'3x − 4y = 8',steps:['Subtract ¾x: −¾x + y = −2','Multiply by −4 to clear the fraction and make A positive: 3x − 4y = 8']},
+  {l:2,t:'example',q:'Convert to standard form: y − 6 = 5(x + 2)',a:'5x − y = −16',steps:['Distribute: y − 6 = 5x + 10','Add 6: y = 5x + 16','Subtract 5x: −5x + y = 16','Multiply by −1: 5x − y = −16']},
+  {l:2,t:'rule',q:'To write an equation in standard form from two points: identify a ___ and a ___. Write the equation in ___ form. Convert to ___ form. Convert to ___ form and make sure A is a positive whole number.',blanks:['slope','point','point-slope','slope-intercept','standard']},
+  {l:2,t:'example',q:'Write an equation in point-slope, slope-intercept and standard form of a line that goes through (−6, 12) and has a slope of −⅔.',a:'y − 12 = −⅔(x + 6)  ·  y = −⅔x + 8  ·  2x + 3y = 24',steps:['Point-slope: y − 12 = −⅔(x + 6)','Distribute: y − 12 = −⅔x − 4. Add 12: y = −⅔x + 8','Add ⅔x: ⅔x + y = 8','Multiply by 3: 2x + 3y = 24']},
+  {l:2,t:'example',q:'Write an equation in point-slope, slope-intercept and standard form of a line that goes through (1, −7) and (2, −9).',a:'y + 7 = −2(x − 1)  ·  y = −2x − 5  ·  2x + y = −5',steps:['m = (−9 + 7) / (2 − 1) = −2','Point-slope: y + 7 = −2(x − 1)','Distribute: y + 7 = −2x + 2. Subtract 7: y = −2x − 5','Add 2x: 2x + y = −5']},
+  {l:2,t:'example',q:'Write an equation of the table in point-slope, slope-intercept and standard form: (1, 6), (2, 9), (3, 12), (4, 15), (5, 18).',a:'y − 6 = 3(x − 1)  ·  y = 3x + 3  ·  3x − y = −3',steps:['m = (9 − 6) / (2 − 1) = 3','Point-slope: y − 6 = 3(x − 1)','y − 6 = 3x − 3. Add 6: y = 3x + 3','Subtract 3x: −3x + y = 3. Multiply by −1: 3x − y = −3']},
+  {l:2,t:'example',q:'Write the equation of the graph in standard form.',graph:gr([ln(4/3,4)],[[-3,0,'c'],[0,4,'c']]),a:'4x − 3y = −12',steps:['y-intercept: b = 4. Rise 4, run 3, so m = 4/3.','y = (4/3)x + 4','Subtract (4/3)x: −(4/3)x + y = 4','Multiply by −3: 4x − 3y = −12']},
+
+  {l:3,t:'vocab',q:'A linear equation can always be graphed by converting it to slope-intercept form by solving for ___. Then the line can be graphed with the ___ and the ___.',blanks:['y','slope (m)','y-intercept (b)']},
+  {l:3,t:'vocab',q:'Equations in standard form can be graphed by finding and plotting the x- and y-___. The x-intercept is where ___. It is also called a ___. The y-intercept is where ___.',blanks:['intercepts','y = 0','zero','x = 0']},
+  {l:3,t:'rule',q:'A linear equation in point-slope form can be graphed with the ___ and the ___ from the equation.',blanks:['point','slope']},
+  {l:3,t:'example',q:'Graph y = −2x + 3. Find the x-intercept, y-intercept and slope. Is (1, 1) a solution?',a:'x-int 1.5 · y-int 3 · slope −2 · Yes, (1, 1) is a solution',agraph:gr([ln(-2,3)],[[0,3,'c'],[1.5,0,'c']]),
+    steps:['x-intercept: set y = 0. 0 = −2x + 3, so x = 1.5','y-intercept: b = 3. Slope: m = −2','Check (1, 1): −2(1) + 3 = 1 ✓']},
+  {l:3,t:'example',q:'Graph 3y + 15 = x. Find the x-intercept, y-intercept and slope. Is (−2, 5) a solution?',a:'x-int 15 · y-int −5 · slope ⅓ · No, (−2, 5) is not a solution',agraph:gr([ln(1/3,-5,G)],[[0,-5,'c'],[3,-4,'c']],G),
+    steps:['Solve for y: 3y = x − 15, so y = ⅓x − 5','x-intercept: 3(0) + 15 = x, so x = 15','y-intercept −5, slope ⅓','Check (−2, 5): 3(5) + 15 = 30, not −2 ✗']},
+  {l:3,t:'example',q:'Graph 3x − 4y = −12. Find the x-intercept, y-intercept and slope. Is (3, 7) a solution?',a:'x-int −4 · y-int 3 · slope ¾ · No, (3, 7) is not a solution',agraph:gr([ln(.75,3)],[[-4,0,'c'],[0,3,'c']]),
+    steps:['x-intercept: y = 0, so 3x = −12 and x = −4','y-intercept: x = 0, so −4y = −12 and y = 3','Slope: rise 3, run 4, so m = ¾','Check (3, 7): 3(3) − 4(7) = −19, not −12 ✗']},
+  {l:3,t:'example',q:'Graph y − 4 = 2(x + 3). Find the x-intercept, y-intercept and slope. Is (−3, 4) a solution?',a:'x-int −5 · y-int 10 · slope 2 · Yes, (−3, 4) is a solution',agraph:gr([ln(2,10)],[[-5,0,'c'],[-3,4,'c']]),
+    steps:['Plot the point (−3, 4) and use the slope 2.','Slope-intercept: y − 4 = 2x + 6, so y = 2x + 10','x-intercept: 0 = 2x + 10, so x = −5. y-intercept: 10','(−3, 4) is the point in the equation, so it is a solution ✓']},
+
+  {l:4,t:'rule',q:'Linear equations are best written in y = mx + b when a ___ (m) and an ___ (b) are given.',blanks:['slope / rate of change','initial amount']},
+  {l:4,t:'rule',q:'Linear equations are best written in standard form when there are two ___ for two different ___. It is especially important to ___ the variables.',blanks:['rates','variables','define']},
+  {l:4,t:'rule',q:'Linear equations are best written in point-slope form when a ___ (m) and a ___ (x₁, y₁) are given. The point will NOT be the starting amount.',blanks:['slope / rate of change','point']},
+  {l:4,t:'rule',q:'When given two sets of information, it’s best to make a ___ and find the ___. Then write the equation in slope-intercept or point-slope form.',blanks:['table','slope']},
+  {l:4,t:'example',q:'Bryker is spending an average of $9 per day. After 4 days he has $121 left. Write a linear equation and solve to find how much money Bryker will have left after 7 days.',a:'y = −9x + 157 · $94 left',steps:['m = −9, point (4, 121)','Point-slope: y − 121 = −9(x − 4)','y − 121 = −9x + 36, so y = −9x + 157','x = 7: y = −9(7) + 157 = 94']},
+  {l:4,t:'example',q:'An airplane with no fuel weighs 2575 lbs. Each gallon of gasoline added weighs 6 lbs. Write and solve a linear equation to find the plane’s weight after 56 gallons of fuel.',a:'y = 6x + 2575 · 2911 pounds',steps:['Starting amount b = 2575 (the point (0, 2575)). Rate m = 6.','y = 6x + 2575','x = 56: y = 6(56) + 2575 = 2911']},
+  {l:4,t:'example',q:'Hamburgers cost $2.75 per pound and chicken costs $3.50 per pound. David has $75. Write and solve a linear equation to find how many pounds of chicken he can afford if he buys 12 pounds of hamburger.',a:'2.75x + 3.50y = 75 · 12 lbs of chicken',steps:['Define: x = lbs of hamburger, y = lbs of chicken.','2.75x + 3.50y = 75','x = 12: 33 + 3.50y = 75','3.50y = 42, so y = 12']},
+  {l:4,t:'example',q:'Space center tickets cost a price per ticket plus a processing fee. Dylan buys 4 tickets for $72 and Ethan buys 6 tickets for $102. Write and solve a linear equation to find the cost of 11 tickets.',a:'y = 15x + 12 · $177',steps:['Points: (4, 72) and (6, 102)','m = (102 − 72) / (6 − 4) = 30/2 = 15','y − 72 = 15(x − 4), so y = 15x + 12','x = 11: y = 15(11) + 12 = 177']},
+
+  {l:5,t:'vocab',q:'Parallel lines are lines that never ___. Parallel lines have the ___ slopes.',blanks:['intersect','same']},
+  {l:5,t:'vocab',q:'Perpendicular lines intersect at a ___ angle. Perpendicular lines have ___ slopes. To find perpendicular slopes, ___ the fraction and ___ the sign.',blanks:['90°','opposite reciprocal','flip','change']},
+  perpQ('2/3','−3/2',['Flip the fraction: 3/2','Change the sign: −3/2']),
+  perpQ('−7','1/7',['Write −7 as −7/1.','Flip: −1/7. Change the sign: 1/7']),
+  perpQ('1','−1',['Write 1 as 1/1. Flipping gives 1/1.','Change the sign: −1']),
+  perpQ('0','undefined',['A slope of 0 is a horizontal line.','A line perpendicular to it is vertical, so the slope is undefined.']),
+  {l:5,t:'example',q:'Parallel, perpendicular or neither? Line A goes through (−2, 3) and (2, 6). Line B goes through (3, 3) and (6, −1).',a:'Perpendicular',steps:['A: m = (6 − 3) / (2 + 2) = 3/4','B: m = (−1 − 3) / (6 − 3) = −4/3','3/4 and −4/3 are opposite reciprocals.']},
+  {l:5,t:'example',q:'Parallel, perpendicular or neither? Line C goes through (−4, 7) and (−2, 6). Line D goes through (2, −2) and (12, 3).',a:'Neither',steps:['C: m = (6 − 7) / (−2 + 4) = −1/2','D: m = (3 + 2) / (12 − 2) = 5/10 = 1/2','Not the same, and not opposite reciprocals.']},
+  {l:5,t:'example',q:'Parallel, perpendicular or neither? Line E goes through (1, 7) and (1, 5). Line F goes through (−7, 8) and (−7, 16).',a:'Parallel',steps:['E: m = (5 − 7) / (1 − 1) = −2/0, undefined','F: m = (16 − 8) / (−7 + 7) = 8/0, undefined','Both lines are vertical, so they are parallel.']},
+  {l:5,t:'example',q:'Parallel, perpendicular or neither? y = 2x + 10 and 5y = 10x − 5',a:'Parallel',steps:['First line: m = 2','Divide the second by 5: y = 2x − 1, so m = 2','Same slope → parallel']},
+  {l:5,t:'example',q:'Parallel, perpendicular or neither? 4y = 24x − 8 and x + 6y = 30',a:'Perpendicular',steps:['Divide by 4: y = 6x − 2, so m = 6','6y = −x + 30, so y = −⅙x + 5 and m = −⅙','6 and −⅙ are opposite reciprocals.']},
+  {l:5,t:'example',q:'Parallel, perpendicular or neither? 4x − 4y = 16 and 12x + 12y = 48',a:'Perpendicular',steps:['−4y = −4x + 16, so y = x − 4 and m = 1','12y = −12x + 48, so y = −x + 4 and m = −1','1 and −1 are opposite reciprocals.']},
+  {l:5,t:'example',q:'Parallel, perpendicular or neither? y = 10 and y = −10',a:'Parallel',agraph:gr([[-5,4,5,4,'a','a'],[-5,-4,5,-4,'a','a']]),steps:['Both are horizontal lines (slope 0).'],hint:'Graph drawn at y = 4 and y = −4 to fit the grid.'},
+  {l:5,t:'example',q:'Parallel, perpendicular or neither? x = 9 and y = 9',a:'Perpendicular',steps:['x = 9 is vertical. y = 9 is horizontal.','A vertical line and a horizontal line meet at 90°.']},
+  {l:5,t:'example',q:'Parallel, perpendicular or neither? x = 13 and x = 7',a:'Parallel',steps:['Both are vertical lines (undefined slope).']},
+
+  {l:6,t:'rule',q:'Parallel lines have the ___ slopes. To write the equation of a parallel line, find the ___ of the given line. Use the same slope and the given ___ to write the equation.',blanks:['same','slope','point']},
+  {l:6,t:'rule',q:'A line parallel to the x-axis (or any horizontal line) is ___, with a ___ slope and a ___ equation.',blanks:['horizontal','zero','y =']},
+  {l:6,t:'rule',q:'A line parallel to the y-axis (or any vertical line) is ___, with an ___ slope and an ___ equation.',blanks:['vertical','undefined','x =']},
+  {l:6,t:'example',q:'Write the equation in slope-intercept form of a line parallel to y = (4/3)x + 5 that goes through (12, 3).',a:'y = (4/3)x − 13',steps:['Parallel, so m = 4/3.','y − 3 = (4/3)(x − 12)','y − 3 = (4/3)x − 16','Add 3: y = (4/3)x − 13']},
+  {l:6,t:'example',q:'Write the equation in slope-intercept form of a line parallel to 3y = 2x − 3 that goes through (−3, 4).',a:'y = ⅔x + 6',steps:['Divide by 3: y = ⅔x − 1, so m = ⅔.','y = mx + b: 4 = ⅔(−3) + b','4 = −2 + b, so b = 6']},
+  {l:6,t:'example',q:'Write the equation in slope-intercept form of a line parallel to 9x + 3y = 18 that goes through (−1, −4).',a:'y = −3x − 7',steps:['3y = −9x + 18, so y = −3x + 6 and m = −3.','y + 4 = −3(x + 1)','y + 4 = −3x − 3, so y = −3x − 7']},
+  {l:6,t:'example',q:'Write the equation of the line parallel to the line on the grid that goes through (−2, 7).',graph:gr([ln(-4,0)]),a:'y = −4x − 1',agraph:gr([ln(-4,-1)],[[0,-1,'c'],[-1,3,'c']]),steps:['The line on the grid falls 4 for every 1 to the right, so m = −4.','y = mx + b: 7 = −4(−2) + b','7 = 8 + b, so b = −1']},
+  {l:6,t:'example',q:'Write the equation of a line parallel to the y-axis that goes through (−7, −10).',a:'x = −7',steps:['Parallel to the y-axis means vertical: x = (the x-value).']},
+  {l:6,t:'example',q:'Write the equation of a line parallel to the x-axis that goes through (12, 8).',a:'y = 8',steps:['Parallel to the x-axis means horizontal: y = (the y-value).']},
+  {l:6,t:'example',q:'Write the equation of a line parallel to y = 10 that goes through (−5, 15).',a:'y = 15',steps:['y = 10 is horizontal, so the parallel line is horizontal too.','Use the y-value of the point: y = 15']},
+  {l:6,t:'example',q:'Write the equation of a line parallel to x = 2 that goes through (7, 18).',a:'x = 7',steps:['x = 2 is vertical, so the parallel line is vertical too.','Use the x-value of the point: x = 7']},
+
+  {l:7,t:'rule',q:'Perpendicular lines have ___ slopes. To write the equation of a perpendicular line, find the ___ of the given line. Find the perpendicular slope by ___ the fraction and ___ the sign. Then use the perpendicular slope and the point.',blanks:['opposite reciprocal','slope','flipping','changing']},
+  {l:7,t:'rule',q:'A line perpendicular to the x-axis (or any horizontal line) is ___, with an ___ slope and an ___ equation.',blanks:['vertical','undefined','x =']},
+  {l:7,t:'rule',q:'A line perpendicular to the y-axis (or any vertical line) is ___, with a ___ slope and a ___ equation.',blanks:['horizontal','zero','y =']},
+  {l:7,t:'example',q:'Write the equation in slope-intercept form of a line perpendicular to y = x + 5 that goes through (3, 2).',a:'y = −x + 5',steps:['Slope of y = x + 5 is 1, so ⊥ m = −1.','y − 2 = −1(x − 3)','y − 2 = −x + 3, so y = −x + 5']},
+  {l:7,t:'example',q:'Write the equation in slope-intercept form of a line perpendicular to x + 5y = 15 that goes through (0, 1).',a:'y = 5x + 1',steps:['5y = −x + 15, so y = −⅕x + 3 and m = −⅕.','⊥ m = 5','(0, 1) is the y-intercept, so b = 1.']},
+  {l:7,t:'example',q:'Write the equation in slope-intercept form of a line perpendicular to 2x − 5y = −10 that goes through (4, −5).',a:'y = −(5/2)x + 5',steps:['−5y = −2x − 10, so y = ⅖x + 2 and m = ⅖.','⊥ m = −5/2','−5 = −(5/2)(4) + b, so −5 = −10 + b and b = 5']},
+  {l:7,t:'example',q:'Write the equation of the line perpendicular to the line on the grid that goes through (4, 3).',graph:gr([ln(2,-2)]),a:'y = −½x + 5',agraph:gr([ln(-0.5,5)],[[4,3,'c'],[0,5,'c']]),steps:['The line on the grid has m = 2, so ⊥ m = −½.','y − 3 = −½(x − 4)','y − 3 = −½x + 2, so y = −½x + 5']},
+  {l:7,t:'example',q:'Write the equation of a line that goes through (0, 18) and is perpendicular to the y-axis.',a:'y = 18',steps:['Perpendicular to the y-axis means horizontal: y = (the y-value).']},
+  {l:7,t:'example',q:'Write the equation of a line that goes through (−7, 8) and is perpendicular to the x-axis.',a:'x = −7',steps:['Perpendicular to the x-axis means vertical: x = (the x-value).']},
+  {l:7,t:'example',q:'Write the equation of a line perpendicular to y = 8 that goes through (−7, 5).',a:'x = −7',steps:['y = 8 is horizontal, so the perpendicular line is vertical.','Use the x-value of the point: x = −7']},
+  {l:7,t:'example',q:'Write the equation of a line perpendicular to x = −5 that goes through (−11, 12).',a:'y = 12',steps:['x = −5 is vertical, so the perpendicular line is horizontal.','Use the y-value of the point: y = 12']},
+
+  {l:8,t:'vocab',q:'f(x) = x is the linear ___ function. Its slope is m = ___ and its y-intercept is b = ___.',blanks:['parent','1','0'],graph:PARENT},
+  tf('f(x) + 2','Translation up 2',1,2),
+  tf('f(x) − 2','Translation down 2',1,-2),
+  tf('f(x + 2)','Translation left 2',1,2),
+  tf('f(x − 2)','Translation right 2',1,-2),
+  tf('2f(x)','Dilation: vertical stretch by a factor of 2 (|a| > 1, steeper)',2,0),
+  tf('½f(x)','Dilation: vertical compression by a factor of ½ (|a| < 1, less steep)',0.5,0),
+  tf('−f(x)','Reflection over the x-axis',-1,0),
+  {l:8,t:'rule',q:'f(x) → f(x) + d is a ___ translation. f(x) + d shifts the line ___ d units. f(x) − d shifts the line ___ d units.',blanks:['vertical','up','down']},
+  {l:8,t:'rule',q:'f(x) → f(x + c) is a ___ translation. f(x + c) shifts the line ___ c units. f(x − c) shifts the line ___ c units.',blanks:['horizontal','left','right']},
+  {l:8,t:'rule',q:'f(x) → af(x) is a ___ stretch or compression (dilation). If |a| > 1, the line is vertically ___ and the slope is steeper. If |a| < 1, it is vertically ___ and the slope is less steep.',blanks:['vertical','stretched','compressed']},
+  {l:8,t:'rule',q:'f(x) → f(bx) is a ___ stretch or compression. If |b| > 1, the line is horizontally ___ and steeper. If |b| < 1, it is horizontally ___ and less steep.',blanks:['horizontal','compressed','stretched']},
+  {l:8,t:'rule',q:'f(x) → −f(x) is a ___ over the x-axis. The line is ___ over the x-axis and the slope has the ___ sign.',blanks:['reflection','flipped','opposite']},
+  {l:8,t:'example',q:'Describe the transformations to f(x) = x: f(x − 3) + 9',a:'Right 3, up 9',steps:['x − 3 inside the parentheses: horizontal shift right 3.','+ 9 outside: vertical shift up 9.']},
+  {l:8,t:'example',q:'Describe the transformations to f(x) = x: −4f(x)',a:'Reflection over the x-axis and a vertical stretch by a factor of 4 (steeper slope)',steps:['The negative sign reflects the line over the x-axis.','|−4| > 1, so it is a vertical stretch by a factor of 4.']},
+  {l:8,t:'example',q:'Write the function notation for a linear function with these transformations to the parent function: translation down 7, translation left 8, reflection over the x-axis.',a:'−f(x + 8) − 7',steps:['Down 7: − 7 outside','Left 8: x + 8 inside','Reflection over the x-axis: − in front of f']},
+  {l:8,t:'example',q:'Write the function notation for a linear function with these transformations to the parent function: translation right 10, vertical compression by ½.',a:'½f(x − 10)',steps:['Right 10: x − 10 inside','Vertical compression by ½: ½ in front of f']},
+  {l:8,t:'example',q:'Write the function notation that shows the transformation from f(x) to p(x). (f(x) is the lower line, p(x) the upper line.)',graph:gr([ln(1,0),ln(1,3)]),a:'p(x) = f(x) + 3',steps:['p(x) is the same line moved up 3.','Up 3 is + 3 outside: f(x) + 3']},
+  {l:8,t:'example',q:'The graph of f(x) = x is shown. Graph 3f(x) and describe the transformation.',graph:PARENT,a:'Vertical stretch by a factor of 3 (steeper slope, m = 3)',agraph:gr([ln(3,0)],[[-1,-3,'c'],[0,0,'c'],[1,3,'c']]),steps:['Multiply each y-value by 3: (−1, −3), (0, 0), (1, 3).','The slope becomes 3, so the line is steeper.']}
+  ]
+};
+const BUILTINS=[BUILTIN,UNIT4];
+
 // ===== helpers =====
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -417,7 +547,7 @@ function cardEl(c,review,info){
 }
 
 // ===== state =====
-const state={reviews:[BUILTIN],preview:null,cur:BUILTIN.id,view:store.get('rv-view')||'deck',type:'all',lesson:-1,order:null,idx:0};
+const state={reviews:[...BUILTINS],preview:null,cur:BUILTIN.id,view:store.get('rv-view')||'deck',type:'all',lesson:-1,order:null,idx:0};
 const reviewById=id=>(state.preview&&state.preview.id===id)?state.preview:state.reviews.find(r=>r.id===id);
 const current=()=>reviewById(state.cur)||BUILTIN;
 function filtered(){
@@ -537,9 +667,9 @@ function cleanReview(raw,id){
 let db=null,canWrite=true;
 function renderSaved(){
   const ul=$('savedList');ul.replaceChildren();
-  const saved=state.reviews.filter(r=>r!==BUILTIN);
+  const saved=state.reviews.filter(r=>!BUILTINS.includes(r));
   if(!db){$('savedNote').textContent='Saving reviews needs you to be signed in to Claude while you view this page.';}
-  if(!saved.length){ul.append(el('li','muted small','No saved reviews yet. The Piecewise & Absolute Value review is built into the page.'));return;}
+  if(!saved.length){ul.append(el('li','muted small','No saved reviews yet. The Piecewise & Absolute Value and Unit 4 reviews are built into the page.'));return;}
   saved.forEach(r=>{
     const li=el('li');li.append(el('span','',`${r.title} · ${r.cards.length} cards`));
     const open=el('a','btn sm','Open');open.href='#review-'+r.id;
@@ -561,7 +691,7 @@ function renderSaved(){
       const list=[];
       for(const d of snap.docs){const r=cleanReview(d.data(),d.id);if(r)list.push(r);}
       list.sort((a,b)=>a.createdAt-b.createdAt);
-      state.reviews=[BUILTIN,...list];
+      state.reviews=[...BUILTINS,...list];
       renderSaved();route();
     },()=>renderSaved());
   }catch(e){renderSaved();}
