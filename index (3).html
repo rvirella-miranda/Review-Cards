@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Review</title>
+<meta name="claude:search" content="A class review page of flip-style cards for vocabulary, rules and example problems. Each card shows a question or fill-in-the-blank, and clicking it reveals the answer or the steps to solve, with graphs and number lines where needed. Pages from a notebook look with taped sticky notes on graph paper. A teacher can upload new notes to build more review sets.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Lora:ital,wght@1,500;1,600&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F7F1EA;--ink:#3D3648;--muted:#766C80;--panel:#FFFCF8;--line:#DDD3DB;--olive:#6E7C58;--hfill:#B4C29C;--hstroke:#6E7C58;
+  --pick:#5A7FA6;--ok:#5F7D4F;--warn:#A8505E;--ans:#B23A3A;--q:#2F5376;
+  --ol:#5B5168;--sh:#CFC2DD;--gl:rgba(118,142,178,.16);--gl2:rgba(118,142,178,.07);--gridc:#E6DED6;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#221E28;--ink:#EEE7F3;--muted:#B6ACC0;--panel:#2C2834;--line:#463F51;--olive:#BCCAA0;--hfill:#C9D5B3;--hstroke:#5C6948;
+  --pick:#9DBADB;--ok:#A9C79A;--warn:#E89CA8;--ans:#F09A8E;--q:#A9C6E6;--ol:#8D82A0;--sh:#15121A;--gl:rgba(170,180,210,.09);--gl2:rgba(170,180,210,.04);--gridc:#3A3444;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#221E28;--ink:#EEE7F3;--muted:#B6ACC0;--panel:#2C2834;--line:#463F51;--olive:#BCCAA0;--hfill:#C9D5B3;--hstroke:#5C6948;
+  --pick:#9DBADB;--ok:#A9C79A;--warn:#E89CA8;--ans:#F09A8E;--q:#A9C6E6;--ol:#8D82A0;--sh:#15121A;--gl:rgba(170,180,210,.09);--gl2:rgba(170,180,210,.04);--gridc:#3A3444;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background-color:var(--paper);overflow-x:clip;
+  background-image:linear-gradient(var(--gl) 1px,transparent 1px),linear-gradient(90deg,var(--gl) 1px,transparent 1px),linear-gradient(var(--gl2) 1px,transparent 1px),linear-gradient(90deg,var(--gl2) 1px,transparent 1px);
+  background-size:112px 112px,112px 112px,28px 28px,28px 28px}
+.wrap{max-width:980px;margin:0 auto;padding:22px 18px 56px}
+[hidden]{display:none !important}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--pick);outline-offset:3px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.kicker{margin:0 0 4px;font-size:13px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--ok)}
+h1{margin:0;font-family:"Luckiest Guy","Poppins",system-ui,sans-serif;font-weight:400;font-size:clamp(32px,6.5vw,48px);line-height:1.02;letter-spacing:.01em;
+  color:var(--hfill);-webkit-text-stroke:2.8px var(--hstroke);paint-order:stroke fill;text-shadow:0 2px 0 color-mix(in srgb,var(--hstroke) 25%,transparent)}
+.sub{margin:8px 0 0;font-family:"Lora",Georgia,serif;font-style:italic;font-weight:500;font-size:18px;color:var(--ink);opacity:.86}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--panel);border:2px solid var(--ol);border-radius:999px;padding:3px;box-shadow:3px 3px 0 var(--sh)}
+.seg button{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:38px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+/* review tabs as taped sticky notes */
+.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px 14px;margin-top:22px;padding-top:6px}
+.tab{--bg:#E0E5D2;--fg:#56653F;--bd:#BCC6A4;--tape:rgba(201,140,149,.75);position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:68px;padding:12px 14px 10px;
+  border-radius:14px;border:2px solid var(--ol);color:var(--fg);text-decoration:none;font-weight:700;font-size:14px;line-height:1.2;cursor:pointer;font-family:inherit;text-align:left;
+  background:radial-gradient(ellipse at 28% 22%,rgba(255,255,255,.5),transparent 58%),var(--bg);box-shadow:4px 4px 0 color-mix(in srgb,var(--bd) 80%,var(--ol) 20%);transition:transform .12s ease}
+.tab small{font-weight:500;font-size:12px;opacity:.85}
+.tab::before{content:"";position:absolute;top:-8px;left:50%;width:44px;height:14px;margin-left:-22px;background:repeating-linear-gradient(90deg,var(--tape) 0 6px,color-mix(in srgb,var(--tape) 55%,#fff) 6px 12px);opacity:.9}
+.tab:nth-child(odd){transform:rotate(-1.2deg)}.tab:nth-child(even){transform:rotate(1deg)}
+.tab:hover{transform:rotate(0) translateY(-2px)}
+.tab[aria-current="true"]{transform:rotate(0) translateY(-3px);box-shadow:6px 6px 0 color-mix(in srgb,var(--fg) 45%,transparent);border-width:3px}
+.tab.c1{--bg:#E0E5D2;--fg:#56653F;--bd:#BCC6A4;--tape:rgba(201,140,149,.75)}
+.tab.c2{--bg:#E4DAEA;--fg:#6B5578;--bd:#C4B2D0;--tape:rgba(215,182,106,.8)}
+.tab.c3{--bg:#DCE6F0;--fg:#44678A;--bd:#B0C8DC;--tape:rgba(147,168,127,.8)}
+.tab.c4{--bg:#F0E7CC;--fg:#776330;--bd:#D8C894;--tape:rgba(167,146,192,.8)}
+.tab.c5{--bg:#EEDCDC;--fg:#8A5560;--bd:#D6B4B6;--tape:rgba(110,165,205,.7)}
+.tab.preview{border-style:dashed}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tab{background:radial-gradient(ellipse at 28% 22%,rgba(255,255,255,.07),transparent 58%),var(--bg)}
+  :root:not([data-theme="light"]) .tab.c1{--bg:#343A2A;--fg:#D6DFC0;--bd:#58623F}:root:not([data-theme="light"]) .tab.c2{--bg:#3A3244;--fg:#DCCDE8;--bd:#5E4F6E}
+  :root:not([data-theme="light"]) .tab.c3{--bg:#2A3847;--fg:#CCDCEC;--bd:#486480}:root:not([data-theme="light"]) .tab.c4{--bg:#423C26;--fg:#EEE0B2;--bd:#6C6136}
+  :root:not([data-theme="light"]) .tab.c5{--bg:#443236;--fg:#EDD0D3;--bd:#74545A}}
+:root[data-theme="dark"] .tab{background:radial-gradient(ellipse at 28% 22%,rgba(255,255,255,.07),transparent 58%),var(--bg)}
+:root[data-theme="dark"] .tab.c1{--bg:#343A2A;--fg:#D6DFC0;--bd:#58623F}:root[data-theme="dark"] .tab.c2{--bg:#3A3244;--fg:#DCCDE8;--bd:#5E4F6E}
+:root[data-theme="dark"] .tab.c3{--bg:#2A3847;--fg:#CCDCEC;--bd:#486480}:root[data-theme="dark"] .tab.c4{--bg:#423C26;--fg:#EEE0B2;--bd:#6C6136}
+:root[data-theme="dark"] .tab.c5{--bg:#443236;--fg:#EDD0D3;--bd:#74545A}
+/* filters */
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:26px}
+.filters{display:flex;flex-wrap:wrap;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font:inherit;font-size:14px;font-weight:600;padding:7px 14px;min-height:38px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--ol);background:var(--ink);color:var(--paper)}
+.btn{font:inherit;font-size:15px;font-weight:600;padding:10px 20px;min-height:44px;border-radius:999px;cursor:pointer;border:2px solid var(--ol);background:var(--panel);color:var(--ink);box-shadow:0 3px 0 var(--sh)}
+.btn.primary{border-color:var(--ink);background:var(--ink);color:var(--paper);box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 45%,transparent)}
+.btn.danger{color:var(--warn);border-color:var(--warn)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sm{font-size:13px;padding:6px 14px;min-height:36px}
+/* cards */
+.card{position:relative;background:var(--panel);border:2px solid var(--ol);border-radius:16px;box-shadow:6px 6px 0 var(--sh);padding:26px 26px 22px;cursor:pointer}
+.card::before{content:"";position:absolute;top:-11px;left:50%;width:96px;height:22px;margin-left:-48px;transform:rotate(-2deg);
+  background:repeating-linear-gradient(90deg,var(--tp,rgba(147,168,127,.75)) 0 8px,color-mix(in srgb,var(--tp,rgba(147,168,127,.75)) 45%,#fff) 8px 16px)}
+.card.t-vocab{--tp:rgba(167,146,192,.78)}.card.t-rule{--tp:rgba(110,165,205,.72)}.card.t-example{--tp:rgba(147,168,127,.78)}
+.chead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:14px}
+.badge{font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;border:2px solid}
+.badge.vocab{color:#6B5578;background:#E4DAEA;border-color:#C4B2D0}
+.badge.rule{color:#44678A;background:#DCE6F0;border-color:#B0C8DC}
+.badge.example{color:#56653F;background:#E0E5D2;border-color:#BCC6A4}
+.lesson{font-size:13px;font-weight:600;color:var(--muted)}
+.cnum{margin-left:auto;font-size:13px;font-weight:600;color:var(--muted)}
+.qtext{margin:0;font-size:clamp(19px,3.2vw,26px);font-weight:500;line-height:1.6}
+.deck .qtext{font-size:clamp(20px,3.6vw,30px)}
+.blank{display:inline-block;min-width:3.2em;padding:0 .3em;border-bottom:2.5px solid var(--ink);text-align:center;line-height:1.25}
+.blank.on{color:var(--ans);font-weight:700;border-color:var(--ans);animation:pop .35s ease}
+@keyframes pop{0%{transform:translateY(4px);opacity:0}100%{transform:none;opacity:1}}
+.pw{display:inline-flex;align-items:center;gap:8px;margin:14px 0 2px;font-size:clamp(19px,3vw,25px);font-weight:500}
+.pw .brace{display:block;width:16px;align-self:stretch}
+.pw .brace path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pw table{border-collapse:collapse}.pw td{padding:3px 12px 3px 2px;white-space:nowrap}.pw td+td{color:var(--muted);padding-left:16px}
+.ansbox .pw{color:var(--ans)}.ansbox .pw td+td{color:var(--ans);opacity:.85}
+.fig{display:block;width:100%;max-width:300px;height:auto;margin:14px 0 4px}
+.fig.nl{max-width:560px}
+.fig .gridl{stroke:var(--gridc);stroke-width:1}
+.fig .axis{stroke:var(--ink);stroke-width:1.6}
+.fig .tick{font:500 11px "Poppins",system-ui,sans-serif;fill:var(--muted)}
+.fig .q{stroke:var(--q);fill:var(--q)}.fig .a{stroke:var(--ans);fill:var(--ans)}
+.fig .seg{stroke-width:3;stroke-linecap:round;fill:none}
+.fig .dot-o{fill:var(--panel);stroke-width:2.5}
+.figs{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:flex-start}
+.ansbox{margin-top:18px;padding-top:16px;border-top:2px dashed var(--line);animation:pop .35s ease}
+.alabel{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+.afinal{margin:4px 0 0;font-size:clamp(20px,3.4vw,28px);font-weight:700;color:var(--ans);line-height:1.4}
+.steps{margin:12px 0 0;padding-left:1.5em;font-size:clamp(16px,2.4vw,20px);line-height:1.6}
+.steps li{margin:4px 0}
+.steps li::marker{font-weight:700;color:var(--muted)}
+.hint{margin:16px 0 0;font-family:"Lora",Georgia,serif;font-style:italic;font-weight:500;font-size:15px;color:var(--muted)}
+/* deck */
+.deck{margin-top:30px}
+.deck .card{min-height:340px;padding:32px 32px 26px}
+.nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-top:22px}
+.prog{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:18px}
+.prog>span{display:block;height:100%;background:var(--olive);border-radius:999px;transition:width .3s}
+.keys{text-align:center;margin:12px 0 0;color:var(--muted);font-size:13px}
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:30px 22px;margin-top:34px;align-items:start}
+.grid .card{padding:24px 20px 18px}
+.grid .qtext{font-size:18px}
+.grid .pw{font-size:18px}
+.grid .afinal{font-size:19px}
+.grid .steps{font-size:15px}
+.grid .card:nth-child(3n+1){transform:rotate(-.5deg)}.grid .card:nth-child(3n+2){transform:rotate(.4deg)}
+.empty{text-align:center;color:var(--muted);margin-top:40px}
+/* teacher */
+.panel{position:relative;background:var(--panel);border:2px solid var(--ol);border-radius:16px;box-shadow:6px 6px 0 var(--sh);padding:26px 22px 22px;margin-top:34px}
+.panel::before{content:"";position:absolute;top:-11px;left:50%;width:96px;height:22px;margin-left:-48px;transform:rotate(2deg);background:repeating-linear-gradient(90deg,rgba(201,140,149,.75) 0 8px,rgba(232,196,201,.75) 8px 16px)}
+.panel h2{margin:0 0 6px;font-family:"Luckiest Guy","Poppins",system-ui,sans-serif;font-weight:400;font-size:28px;letter-spacing:.01em;color:var(--hfill);-webkit-text-stroke:2px var(--hstroke);paint-order:stroke fill}
+.muted{color:var(--muted);line-height:1.55}
+.small{font-size:14px}
+label.f{display:block;margin-top:16px;font-weight:600;font-size:15px}
+.field{display:block;width:100%;font:inherit;font-size:16px;padding:10px 12px;margin-top:6px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}
+textarea.field{resize:vertical;line-height:1.5;min-height:90px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
+.checks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px}
+.checks label{display:flex;align-items:center;gap:8px;font-size:15px}
+.checks input{width:18px;height:18px;accent-color:var(--olive)}
+.status{min-height:24px;margin:14px 0 0;font-weight:600}
+.status.warn{color:var(--warn)}.status.ok{color:var(--ok)}
+.saved{list-style:none;margin:12px 0 0;padding:0}
+.saved li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.saved li span{flex:1}
+.previewbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px;padding:12px 16px;border:2px dashed var(--ans);border-radius:14px;background:var(--panel)}
+.previewbar p{margin:0;flex:1;min-width:200px;font-weight:600}
+.foot{display:flex;justify-content:center;gap:8px;margin-top:44px;padding-top:14px;border-top:1px dashed var(--line)}
+.footlink{color:var(--muted);font-size:13px;font-weight:600;text-decoration:none;padding:6px 10px;border-radius:8px}
+.footlink:hover{color:var(--ink);background:var(--panel)}
+@media (max-width:560px){.deck .card{padding:28px 18px 20px;min-height:300px}.card{padding:24px 18px 18px}.cnum{margin-left:0;width:100%}}
+@media (prefers-reduced-motion: reduce){.blank.on,.ansbox{animation:none}.tab,.grid .card{transform:none !important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div>
+      <p class="kicker">Math Review</p>
+      <h1 id="title">Review</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" data-view="deck" aria-pressed="true">One at a time</button>
+      <button type="button" data-view="grid" aria-pressed="false">All cards</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Reviews"></nav>
+  <div id="previewBar"></div>
+  <div class="bar">
+    <div class="filters">
+      <div class="seg" role="group" aria-label="Card type" id="typeSeg">
+        <button type="button" data-type="all" aria-pressed="true">All</button>
+        <button type="button" data-type="vocab" aria-pressed="false">Vocab</button>
+        <button type="button" data-type="rule" aria-pressed="false">Rules</button>
+        <button type="button" data-type="example" aria-pressed="false">Examples</button>
+      </div>
+    </div>
+    <div class="filters">
+      <button type="button" class="btn sm" id="shuffleBtn">Shuffle</button>
+      <button type="button" class="btn sm" id="revealAll" hidden>Show all answers</button>
+    </div>
+  </div>
+  <div class="chips" id="lessonChips" role="group" aria-label="Lesson"></div>
+  <section id="deck" class="deck">
+    <div id="deckCard"></div>
+    <div class="prog"><span id="progBar"></span></div>
+    <div class="nav">
+      <button type="button" class="btn" id="prevBtn">← Back</button>
+      <button type="button" class="btn primary" id="flipBtn">Show answer</button>
+      <button type="button" class="btn" id="nextBtn">Next →</button>
+    </div>
+    <p class="keys">Click the card or press Space to show the answer. Arrow keys move between cards.</p>
+  </section>
+  <section id="grid" class="grid" hidden></section>
+  <p class="empty" id="empty" hidden>No cards match these filters.</p>
+
+  <section id="teacher" hidden>
+    <div class="panel">
+      <h2>Make a new review</h2>
+      <p class="muted">Upload your guided notes (a PDF or photos of the pages). Include the answer key pages if you have them, so the answers match yours. Claude reads the pages and turns every vocab word, rule and example problem into a card. You check the preview before you save it.</p>
+      <div class="row2">
+        <label class="f">Review title<input class="field" id="tTitle" type="text" placeholder="Unit 5: Exponential Functions"></label>
+        <label class="f">Pages to use (optional)<input class="field" id="tPages" type="text" placeholder="1-10"></label>
+      </div>
+      <label class="f">Notes file<input class="field" id="tFile" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" multiple></label>
+      <label class="f">Or paste notes as text (optional)<textarea class="field" id="tText" placeholder="Paste vocab lists, rules or problems here"></textarea></label>
+      <p class="f" style="margin-bottom:0">Card types to make</p>
+      <div class="checks">
+        <label><input type="checkbox" id="kVocab" checked> Vocab</label>
+        <label><input type="checkbox" id="kRule" checked> Rules</label>
+        <label><input type="checkbox" id="kEx" checked> Example problems</label>
+      </div>
+      <div class="nav" style="justify-content:flex-start"><button type="button" class="btn primary" id="buildBtn">Build review</button></div>
+      <p class="status" id="tStatus" aria-live="polite"></p>
+    </div>
+    <div class="panel">
+      <h2>Saved reviews</h2>
+      <p class="muted small" id="savedNote">Reviews you save appear as tabs at the top of this page for anyone you share it with.</p>
+      <ul class="saved" id="savedList"></ul>
+    </div>
+  </section>
+  <footer class="foot"><a class="footlink" id="footLink" href="#teacher">Teacher tools</a></footer>
+</main>
+
+<script>
+{
+// ===== built-in review: Algebra 1 Lessons 1–4 =====
+const F1={lhs:'f(x)',rows:[['x + 3','x < 1'],['2x − 1','x ≥ 1']]};
+const G={xmin:-6,xmax:6,ymin:-6,ymax:6};
+const floorSegs=k=>{const s=[];for(let n=-5;n<=4;n++){const y=n+k;if(y>=-5&&y<=5)s.push([n,y,n+1,y,'c','o']);}return s;};
+const BUILTIN={
+  id:'alg1-piecewise-abs',title:'Piecewise & Absolute Value',sub:'Algebra 1 · Lessons 1–4 guided notes',
+  lessons:['Piecewise Functions','Step Functions','Graphing Absolute Value','Absolute Value Equations & Inequalities'],
+  cards:[
+  {l:0,t:'vocab',q:'A piecewise function is a function made of ___ or more rules. Each rule only works on its own part of the ___ (the x-values).',blanks:['two','domain']},
+  {l:0,t:'rule',q:'For < or >, draw an ___ circle. The endpoint is NOT included.',blanks:['open']},
+  {l:0,t:'rule',q:'For ≤ or ≥, draw a ___ circle. The endpoint IS included.',blanks:['closed']},
+  {l:0,t:'rule',q:'To evaluate a piecewise function, first find the ___ that matches the x-value, then substitute.',blanks:['rule']},
+  {l:0,t:'example',q:'Evaluate f(−2).',pw:F1,a:'f(−2) = 1',steps:['−2 < 1, so use the rule x + 3.','(−2) + 3 = 1']},
+  {l:0,t:'example',q:'Evaluate f(1).',pw:F1,a:'f(1) = 1',steps:['1 ≥ 1, so use the rule 2x − 1.','2(1) − 1 = 1']},
+  {l:0,t:'example',q:'Evaluate f(4).',pw:F1,a:'f(4) = 7',steps:['4 ≥ 1, so use the rule 2x − 1.','2(4) − 1 = 7']},
+  {l:0,t:'example',q:'A phone plan costs $30 per month for up to 5 GB of data. Each GB over 5 costs $10 more. Write a piecewise function for the cost C(g) of using g gigabytes.',
+    apw:{lhs:'C(g)',rows:[['30','0 ≤ g ≤ 5'],['30 + 10(g − 5)','g > 5']]},steps:['Up to 5 GB, the cost stays at $30.','Past 5 GB, add $10 for each GB over 5. That is 10(g − 5).']},
+  {l:0,t:'example',q:'Same phone plan. How much does it cost to use 8 GB?',a:'C(8) = $60',steps:['8 > 5, so use 30 + 10(g − 5).','30 + 10(8 − 5) = 30 + 30 = 60']},
+  {l:0,t:'example',q:'Graph f(x). At x = 1, which circle goes at (1, 4) and which goes at (1, 1)?',pw:F1,a:'Open circle at (1, 4). Closed circle at (1, 1).',
+    agraph:{...G,segs:[[-6,-3,1,4,'a','o'],[1,1,3.5,6,'c','a']]},
+    steps:['Make a table for each rule, starting at the boundary x = 1.','Rule 1 (x < 1): x = −2 → 1, x = 0 → 3, x = 1 → 4 (open).','Rule 2 (x ≥ 1): x = 1 → 1 (closed), x = 2 → 3, x = 3 → 5.','Plot each rule only on its own part of the domain.']},
+  {l:0,t:'example',q:'Write a piecewise function for this graph.',graph:{...G,segs:[[-6,2,-1,2,'a','c'],[-1,0,5,6,'o','a']]},
+    apw:{lhs:'f(x)',rows:[['2','x ≤ −1'],['x + 1','x > −1']]},steps:['Left piece: horizontal line y = 2 with a closed circle at x = −1, so x ≤ −1.','Right piece: slope 1 and y-intercept 1, so x + 1. Open circle at x = −1, so x > −1.']},
+
+  {l:1,t:'vocab',q:'A step function is a piecewise function made of horizontal pieces. Its graph looks like ___.',blanks:['stairs']},
+  {l:1,t:'vocab',q:'The greatest integer function is written f(x) = ⌊x⌋. ⌊x⌋ = the greatest ___ that is less than or equal to x.',blanks:['integer']},
+  {l:1,t:'rule',q:'If x is not an integer, move to the ___ on the number line until you hit an integer. That is always rounding ___.',blanks:['left','down']},
+  {l:1,t:'rule',q:'Each step of ⌊x⌋ has a ___ circle on the left and an ___ circle on the right.',blanks:['closed','open']},
+  {l:1,t:'rule',q:'In f(x) = ⌊x⌋ + 2, the + 2 outside the brackets moves every step ___ 2 units.',blanks:['up']},
+  {l:1,t:'example',q:'Evaluate ⌊3.7⌋.',a:'3',steps:['3 ≤ 3.7 < 4','The greatest integer at or below 3.7 is 3.']},
+  {l:1,t:'example',q:'Evaluate ⌊−1.2⌋.',a:'−2',steps:['−1.2 is between −2 and −1.','Move left on the number line to −2.']},
+  {l:1,t:'example',q:'Evaluate ⌊5⌋.',a:'5',steps:['5 is already an integer, so it stays 5.']},
+  {l:1,t:'example',q:'Evaluate ⌊−0.5⌋.',a:'−1',steps:['−0.5 is between −1 and 0.','Move left to −1.']},
+  {l:1,t:'example',q:'Graph f(x) = ⌊x⌋.',a:'Each step is 1 unit long, with a closed circle on the left and an open circle on the right.',agraph:{xmin:-5,xmax:5,ymin:-5,ymax:5,segs:floorSegs(0)},
+    steps:['−2 ≤ x < −1 → −2','−1 ≤ x < 0 → −1','0 ≤ x < 1 → 0','1 ≤ x < 2 → 1','2 ≤ x < 3 → 2']},
+  {l:1,t:'example',q:'For f(x) = ⌊x⌋ + 2, find f(1.4).',a:'f(1.4) = 3',steps:['⌊1.4⌋ = 1','1 + 2 = 3']},
+  {l:1,t:'example',q:'For f(x) = ⌊x⌋ + 2, find f(−2.5).',a:'f(−2.5) = −1',steps:['⌊−2.5⌋ = −3','−3 + 2 = −1']},
+  {l:1,t:'example',q:'Graph f(x) = ⌊x⌋ + 2.',a:'Draw the parent steps, then slide each one up 2.',agraph:{xmin:-5,xmax:5,ymin:-5,ymax:5,segs:floorSegs(2)},
+    steps:['Start with the steps of ⌊x⌋.','Move every step up 2 units. Circles stay closed on the left, open on the right.']},
+  {l:1,t:'example',q:'A parking garage charges $3 per hour or any part of an hour. How much does it cost to park 1.5 hours?',a:'$6',steps:['Part of an hour counts as a full hour, so 1.5 hours is charged as 2 hours.','2 × $3 = $6']},
+  {l:1,t:'example',q:'Same parking garage. How much does it cost to park 3 hours?',a:'$9',steps:['3 hours is exactly 3 full hours.','3 × $3 = $9']},
+  {l:1,t:'rule',q:'In the parking garage problem, the cost rounds ___ to the next whole hour. So the circles flip: ___ on the left and ___ on the right.',blanks:['up','open','closed'],
+    hint:'Always read the situation: does part of an hour count as a full hour (round up) or not count yet (round down)?'},
+
+  {l:2,t:'example',q:'Complete the table for f(x) = |x| when x = −2, −1, 0, 1, 2.',a:'2, 1, 0, 1, 2',agraph:{...G,segs:[[-6,6,0,0,'a',''],[0,0,6,6,'','a']],pts:[[0,0,'c']]},
+    steps:['Absolute value is distance from 0, so it is never negative.','|−2| = 2, |−1| = 1, |0| = 0, |1| = 1, |2| = 2']},
+  {l:2,t:'vocab',q:'For the parent function f(x) = |x|, the vertex is ___, the axis of symmetry is ___, the domain is ___, and the range is ___. Its shape is a ___.',
+    blanks:['(0, 0)','x = 0','all real numbers','y ≥ 0','V']},
+  {l:2,t:'rule',q:'Write |x| as a piecewise function.',apw:{lhs:'|x|',rows:[['−x','x < 0'],['x','x ≥ 0']]},steps:['For negative x, take the opposite to make it positive.','For x ≥ 0, x is already positive (or zero).']},
+  {l:2,t:'rule',q:'In vertex form f(x) = a|x − h| + k, the vertex is ___ and the axis of symmetry is x = ___.',blanks:['(h, k)','h']},
+  {l:2,t:'rule',q:'In f(x) = a|x − h| + k: if a > 0, the graph opens ___. If a < 0, it opens ___.',blanks:['up','down']},
+  {l:2,t:'rule',q:'Watch the sign! |x − 3| moves ___ 3. |x + 3| moves ___ 3. + k moves up, − k moves ___.',blanks:['right','left','down']},
+  {l:2,t:'rule',q:'If |a| > 1, the graph is ___ (vertical stretch). If 0 < |a| < 1, it is ___ (vertical shrink).',blanks:['narrower','wider']},
+  {l:2,t:'rule',q:'Graphing shortcut: plot the vertex. From the vertex, go right 1 and up ___ units. Do the same going left 1, then draw the V.',blanks:['a']},
+  {l:2,t:'example',q:'Graph f(x) = −2|x + 1| + 4. Give the vertex, which way it opens, wider / narrower / same, the axis of symmetry, and the range.',
+    a:'Vertex (−1, 4) · opens down · narrower · x = −1 · y ≤ 4',agraph:{...G,segs:[[-6,-6,-1,4,'a',''],[-1,4,4,-6,'','a']],pts:[[-1,4,'c']]},
+    steps:['h = −1 (opposite sign), k = 4, a = −2.','a < 0, so it opens down. |a| = 2 > 1, so it is narrower.','From the vertex, go right 1 and down 2 → (0, 2). Mirror it on the left → (−2, 2).']},
+  {l:2,t:'example',q:'Graph g(x) = ½|x| − 2. Give the vertex, which way it opens, wider / narrower / same, the axis of symmetry, and the range.',
+    a:'Vertex (0, −2) · opens up · wider · x = 0 · y ≥ −2',agraph:{...G,segs:[[-6,1,0,-2,'a',''],[0,-2,6,1,'','a']],pts:[[0,-2,'c']]},
+    steps:['h = 0, k = −2, a = ½.','a > 0, so it opens up. |a| = ½ < 1, so it is wider.','From the vertex, go right 2 and up 1 → (2, −1).']},
+  {l:2,t:'example',q:'Write the equation of this graph.',graph:{...G,segs:[[-2.5,6,2,-3,'a',''],[2,-3,6,5,'','a']],pts:[[2,-3,'c'],[1,-1,'c'],[3,-1,'c']]},
+    a:'f(x) = 2|x − 2| − 3',steps:['Find the vertex (h, k): (2, −3).','From the vertex, move right 1. You go up 2 to reach the graph, so a = 2.','Put it in a|x − h| + k.']},
+
+  {l:3,t:'vocab',q:'Absolute value is distance. |x| = 5 means x is 5 units from zero, so x = ___ or x = ___.',blanks:['5','−5']},
+  {l:3,t:'rule',q:'Step 1 for absolute value equations: always ___ the absolute value first (get |…| by itself).',blanks:['isolate']},
+  {l:3,t:'rule',q:'After isolating, look at the number on the other side. Positive → ___ solutions. Zero → ___ solution. Negative → ___ solution.',blanks:['two','one','no'],hint:'A distance can’t be negative!'},
+  {l:3,t:'example',q:'Solve |x − 4| = 7.',a:'x = 11 or x = −3',steps:['x − 4 = 7 or x − 4 = −7','x = 11 or x = −3']},
+  {l:3,t:'example',q:'Solve 3|x + 2| − 5 = 7.',a:'x = 2 or x = −6',steps:['Add 5: 3|x + 2| = 12','Divide by 3: |x + 2| = 4','x + 2 = 4 or x + 2 = −4','x = 2 or x = −6']},
+  {l:3,t:'example',q:'Solve |2x − 1| + 6 = 2.',a:'No solution',steps:['Subtract 6: |2x − 1| = −4','An absolute value can’t equal a negative number.']},
+  {l:3,t:'rule',q:'|A| < c or |A| ≤ c is “Less thAND.” Write −c < A < c. The graph is ___ two points.',blanks:['between']},
+  {l:3,t:'rule',q:'|A| > c or |A| ≥ c is “GreatOR.” Write A < −c or A > c. The graph goes ___ in both directions.',blanks:['outward']},
+  {l:3,t:'example',q:'Solve and graph |x − 3| ≤ 5.',a:'−2 ≤ x ≤ 8',anl:{min:-4,max:10,segs:[[-2,8,'c','c']]},steps:['Less thAND: −5 ≤ x − 3 ≤ 5','Add 3 to all three parts: −2 ≤ x ≤ 8','≤ means closed circles.']},
+  {l:3,t:'example',q:'Solve and graph |2x + 1| > 7.',a:'x < −4 or x > 3',anl:{min:-6,max:6,segs:[[-6,-4,'a','o'],[3,6,'o','a']]},steps:['GreatOR: 2x + 1 < −7 or 2x + 1 > 7','2x < −8 or 2x > 6','x < −4 or x > 3','> means open circles, and the arrows go outward.']},
+  {l:3,t:'example',q:'Solve and graph |x + 1| + 4 < 6.',a:'−3 < x < 1',anl:{min:-6,max:6,segs:[[-3,1,'o','o']]},steps:['Isolate first: |x + 1| < 2','−2 < x + 1 < 2','−3 < x < 1','< means open circles.']}
+  ]
+};
+
+// ===== helpers =====
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const TYPE_LABEL={vocab:'Vocabulary',rule:'Key idea',example:'Example'};
+
+// ===== figures =====
+const num=v=>typeof v==='number'&&isFinite(v);
+function graphSVG(g,cls){
+  const xmin=num(g.xmin)?g.xmin:-6,xmax=num(g.xmax)?g.xmax:6,ymin=num(g.ymin)?g.ymin:-6,ymax=num(g.ymax)?g.ymax:6;
+  if(xmax<=xmin||ymax<=ymin||xmax-xmin>40||ymax-ymin>40)return null;
+  const S=22,pad=18,W=(xmax-xmin)*S+pad*2,H=(ymax-ymin)*S+pad*2;
+  const X=x=>pad+(x-xmin)*S,Y=y=>pad+(ymax-y)*S;
+  let o='';
+  for(let x=Math.ceil(xmin);x<=xmax;x++)o+=`<line class="gridl" x1="${X(x)}" y1="${pad}" x2="${X(x)}" y2="${H-pad}"/>`;
+  for(let y=Math.ceil(ymin);y<=ymax;y++)o+=`<line class="gridl" x1="${pad}" y1="${Y(y)}" x2="${W-pad}" y2="${Y(y)}"/>`;
+  if(ymin<=0&&ymax>=0)o+=`<line class="axis" x1="${pad-6}" y1="${Y(0)}" x2="${W-pad+6}" y2="${Y(0)}"/>`;
+  if(xmin<=0&&xmax>=0)o+=`<line class="axis" x1="${X(0)}" y1="${pad-6}" x2="${X(0)}" y2="${H-pad+6}"/>`;
+  const step=(xmax-xmin)>14?4:2;
+  for(let x=Math.ceil(xmin/step)*step;x<=xmax;x+=step)if(x)o+=`<text class="tick" x="${X(x)}" y="${Y(Math.max(ymin,Math.min(ymax,0)))+15}" text-anchor="middle">${x<0?'−'+(-x):x}</text>`;
+  for(let y=Math.ceil(ymin/step)*step;y<=ymax;y+=step)if(y)o+=`<text class="tick" x="${X(Math.max(xmin,Math.min(xmax,0)))-6}" y="${Y(y)+4}" text-anchor="end">${y<0?'−'+(-y):y}</text>`;
+  const dots=[];
+  for(const s of (Array.isArray(g.segs)?g.segs:[])){
+    if(!Array.isArray(s)||![0,1,2,3].every(i=>num(s[i])))continue;
+    const [x1,y1,x2,y2,e1,e2]=s;
+    o+=`<line class="seg ${cls}" x1="${X(x1)}" y1="${Y(y1)}" x2="${X(x2)}" y2="${Y(y2)}"/>`;
+    const ang=Math.atan2(Y(y2)-Y(y1),X(x2)-X(x1));
+    [[x1,y1,e1,ang+Math.PI],[x2,y2,e2,ang]].forEach(([x,y,e,a])=>{
+      if(e==='a'){const px=X(x),py=Y(y),L=11,w=.45;o+=`<path class="${cls}" stroke-width="0" d="M${px+Math.cos(a)*3},${py+Math.sin(a)*3} L${px-Math.cos(a-w)*L},${py-Math.sin(a-w)*L} L${px-Math.cos(a+w)*L},${py-Math.sin(a+w)*L}Z"/>`;}
+      else if(e==='c'||e==='o')dots.push([x,y,e]);
+    });
+  }
+  for(const p of (Array.isArray(g.pts)?g.pts:[]))if(Array.isArray(p)&&num(p[0])&&num(p[1]))dots.push([p[0],p[1],p[2]==='o'?'o':'c']);
+  for(const [x,y,e] of dots)o+=`<circle class="${cls}${e==='o'?' dot-o':''}" cx="${X(x)}" cy="${Y(y)}" r="5.5"/>`;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('class','fig');svg.setAttribute('role','img');svg.setAttribute('aria-label','Graph');
+  svg.innerHTML=o;return svg;
+}
+function nlSVG(n,cls){
+  const min=num(n.min)?Math.round(n.min):-6,max=num(n.max)?Math.round(n.max):6;
+  if(max<=min||max-min>40)return null;
+  const W=560,pad=26,Y=30,X=x=>pad+(x-min)*(W-pad*2)/(max-min);
+  let o=`<line class="axis" x1="6" y1="${Y}" x2="${W-6}" y2="${Y}"/><path fill="currentColor" d="M2,${Y} L12,${Y-6} L12,${Y+6}Z M${W-2},${Y} L${W-12},${Y-6} L${W-12},${Y+6}Z" style="color:var(--ink)"/>`;
+  for(let x=min;x<=max;x++)o+=`<line class="axis" x1="${X(x)}" y1="${Y-6}" x2="${X(x)}" y2="${Y+6}"/><text class="tick" x="${X(x)}" y="${Y+24}" text-anchor="middle">${x<0?'−'+(-x):x}</text>`;
+  const dots=[];
+  for(const s of (Array.isArray(n.segs)?n.segs:[])){
+    if(!Array.isArray(s)||!num(s[0])||!num(s[1]))continue;
+    const [a,b,e1,e2]=s;const xa=e1==='a'?6:X(a),xb=e2==='a'?W-6:X(b);
+    o+=`<line class="seg ${cls}" stroke-width="5" x1="${xa}" y1="${Y}" x2="${xb}" y2="${Y}"/>`;
+    if(e1==='a')o+=`<path class="${cls}" stroke-width="0" d="M0,${Y} L14,${Y-8} L14,${Y+8}Z"/>`;else if(e1==='c'||e1==='o')dots.push([a,e1]);
+    if(e2==='a')o+=`<path class="${cls}" stroke-width="0" d="M${W},${Y} L${W-14},${Y-8} L${W-14},${Y+8}Z"/>`;else if(e2==='c'||e2==='o')dots.push([b,e2]);
+  }
+  for(const p of (Array.isArray(n.pts)?n.pts:[]))if(Array.isArray(p)&&num(p[0]))dots.push([p[0],p[1]==='o'?'o':'c']);
+  for(const [x,e] of dots)o+=`<circle class="${cls}${e==='o'?' dot-o':''}" stroke-width="2.5" cx="${X(x)}" cy="${Y}" r="7"/>`;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox',`0 0 ${W} 64`);svg.setAttribute('class','fig nl');svg.setAttribute('role','img');svg.setAttribute('aria-label','Number line');
+  svg.innerHTML=o;return svg;
+}
+function pwEl(p){
+  if(!p||!Array.isArray(p.rows)||!p.rows.length)return null;
+  const w=el('div','pw');w.append(el('span','',(p.lhs||'f(x)')+' ='));
+  const br=document.createElementNS('http://www.w3.org/2000/svg','svg');br.setAttribute('class','brace');br.setAttribute('viewBox','0 0 16 100');br.setAttribute('preserveAspectRatio','none');
+  br.innerHTML='<path d="M13,2 C6,2 7,8 7,20 L7,40 C7,47 5,50 2,50 C5,50 7,53 7,60 L7,80 C7,92 6,98 13,98" vector-effect="non-scaling-stroke"/>';
+  const t=el('table');
+  for(const r of p.rows){const tr=el('tr');tr.append(el('td','',String(r[0]??'')),el('td','',String(r[1]??'')));t.append(tr);}
+  w.append(br,t);return w;
+}
+function figs(c,pre){
+  const out=[];
+  const g=c[pre+'graph'],n=c[pre+'nl'],p=c[pre+'pw'];
+  const cls=pre?'a':'q';
+  if(p){const e=pwEl(p);if(e)out.push(e);}
+  const f=el('div','figs');
+  if(g&&typeof g==='object'){const s=graphSVG(g,cls);if(s)f.append(s);}
+  if(n&&typeof n==='object'){const s=nlSVG(n,cls);if(s)f.append(s);}
+  if(f.childNodes.length)out.push(f);
+  return out;
+}
+const hasAnswer=c=>!!(c.a||c.apw||c.agraph||c.anl||(c.steps&&c.steps.length));
+
+// ===== card render =====
+function cardEl(c,review,info){
+  const card=el('article','card t-'+c.t);
+  const head=el('div','chead');
+  head.append(el('span','badge '+c.t,TYPE_LABEL[c.t]||'Question'));
+  const ln=review.lessons[c.l];if(ln)head.append(el('span','lesson',ln));
+  if(info)head.append(el('span','cnum',info));
+  card.append(head);
+  const q=el('p','qtext');
+  const parts=String(c.q||'').split('___');const blanks=[];
+  parts.forEach((s,i)=>{q.append(document.createTextNode(s));if(i<parts.length-1){const b=el('span','blank');b.setAttribute('aria-label','blank');b.textContent=' ';blanks.push(b);q.append(b);}});
+  card.append(q,...figs(c,''));
+  const box=el('div','ansbox');box.hidden=true;
+  if(hasAnswer(c)){
+    box.append(el('p','alabel',c.a&&!(c.steps&&c.steps.length)?'ANSWER':'ANSWER & STEPS'));
+    if(c.a)box.append(el('p','afinal',c.a));
+    box.append(...figs(c,'a'));
+    if(Array.isArray(c.steps)&&c.steps.length){const ol=el('ol','steps');c.steps.forEach(s=>ol.append(el('li','',s)));box.append(ol);}
+  }
+  if(c.hint){const h=el('p','hint',c.hint);box.append(h);}
+  card.append(box);
+  let open=false;
+  const set=v=>{open=v;
+    blanks.forEach((b,i)=>{b.textContent=v?(c.blanks&&c.blanks[i]!=null?String(c.blanks[i]):'?'):' ';b.classList.toggle('on',v);});
+    box.hidden=!v||!box.childNodes.length;card.setAttribute('aria-expanded',String(v));if(card.onflip)card.onflip(v);};
+  card.tabIndex=0;card.setAttribute('role','button');
+  card.addEventListener('click',()=>set(!open));
+  card.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===card){e.preventDefault();e.stopPropagation();set(!open);}});
+  card.flip=set;card.isOpen=()=>open;
+  set(false);
+  return card;
+}
+
+// ===== state =====
+const state={reviews:[BUILTIN],preview:null,cur:BUILTIN.id,view:store.get('rv-view')||'deck',type:'all',lesson:-1,order:null,idx:0};
+const reviewById=id=>(state.preview&&state.preview.id===id)?state.preview:state.reviews.find(r=>r.id===id);
+const current=()=>reviewById(state.cur)||BUILTIN;
+function filtered(){
+  const r=current();let list=r.cards.map((c,i)=>({c,i}));
+  if(state.type!=='all')list=list.filter(x=>x.c.t===state.type);
+  if(state.lesson>=0)list=list.filter(x=>x.c.l===state.lesson);
+  if(state.order){const pos=new Map(state.order.map((v,k)=>[v,k]));list.sort((a,b)=>(pos.get(a.i)??0)-(pos.get(b.i)??0));}
+  return list;
+}
+
+function renderTabs(){
+  const nav=$('tabs');nav.replaceChildren();
+  const all=state.preview?[...state.reviews,state.preview]:state.reviews;
+  all.forEach((r,k)=>{
+    const b=el('button','tab c'+((k%5)+1)+(r===state.preview?' preview':''));b.type='button';
+    b.append(el('span','',r.title));b.append(el('small','',r===state.preview?'Preview · not saved yet':`${r.cards.length} cards`));
+    b.setAttribute('aria-current',String(r.id===state.cur));
+    b.addEventListener('click',()=>{location.hash='review-'+r.id;});
+    nav.append(b);
+  });
+  nav.hidden=all.length<2;
+}
+function renderHead(){
+  const r=current();$('title').textContent=r.title;$('sub').textContent=r.sub||'';document.title=r.title+' · Math Review';
+  const ch=$('lessonChips');ch.replaceChildren();
+  const opts=[[-1,'All lessons'],...r.lessons.map((n,i)=>[i,(r.lessons.length>1?`L${i+1} · `:'')+n])];
+  if(r.lessons.length>1)opts.forEach(([v,lab])=>{const b=el('button','chip',lab);b.type='button';b.setAttribute('aria-pressed',String(state.lesson===v));
+    b.addEventListener('click',()=>{state.lesson=v;state.idx=0;renderHead();renderBody();});ch.append(b);});
+  ch.hidden=r.lessons.length<2;
+  document.querySelectorAll('#typeSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.type===state.type)));
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));
+  const pb=$('previewBar');pb.replaceChildren();
+  if(state.preview&&state.cur===state.preview.id){
+    const bar=el('div','previewbar');bar.append(el('p','','This is a preview. Click through the cards and check the answers, then save it to the site.'));
+    const save=el('button','btn primary sm','Save review');save.type='button';save.addEventListener('click',savePreview);
+    const drop=el('button','btn sm danger','Discard');drop.type='button';drop.addEventListener('click',()=>{state.preview=null;location.hash='teacher';route();});
+    bar.append(save,drop);pb.append(bar);
+  }
+}
+let deckCard=null;
+function renderBody(){
+  const list=filtered();const r=current();
+  $('empty').hidden=list.length>0;
+  const isDeck=state.view==='deck';
+  $('deck').hidden=!isDeck||!list.length;$('grid').hidden=isDeck||!list.length;$('revealAll').hidden=isDeck;
+  if(isDeck){
+    if(state.idx>=list.length)state.idx=Math.max(0,list.length-1);
+    const it=list[state.idx];if(!it){$('deckCard').replaceChildren();return;}
+    deckCard=cardEl(it.c,r,`${state.idx+1} of ${list.length}`);
+    deckCard.onflip=v=>{$('flipBtn').textContent=v?'Hide answer':'Show answer';};
+    $('flipBtn').textContent='Show answer';
+    $('deckCard').replaceChildren(deckCard);
+    $('progBar').style.width=((state.idx+1)/list.length*100)+'%';
+    $('prevBtn').disabled=state.idx===0;$('nextBtn').disabled=state.idx>=list.length-1;
+  }else{
+    const g=$('grid');g.replaceChildren(...list.map(x=>cardEl(x.c,r)));
+    $('revealAll').textContent='Show all answers';
+  }
+}
+function go(d){const n=filtered().length;state.idx=Math.max(0,Math.min(n-1,state.idx+d));renderBody();}
+
+// ===== routing =====
+function route(){
+  const h=location.hash.slice(1);
+  const teacher=h==='teacher'&&!!(window.claude&&window.claude.use);
+  $('teacher').hidden=!teacher;$('footLink').textContent=teacher?'Back to review':'Teacher tools';$('footLink').href=teacher?'#':'#teacher';
+  if(h.startsWith('review-')){const id=h.slice(7);if(reviewById(id)&&id!==state.cur){state.cur=id;state.lesson=-1;state.type='all';state.idx=0;state.order=null;}}
+  else if(!reviewById(state.cur))state.cur=BUILTIN.id;
+  renderTabs();renderHead();renderBody();
+  if(teacher)$('teacher').scrollIntoView({behavior:'smooth',block:'start'});
+}
+addEventListener('hashchange',route);
+
+// ===== controls =====
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{state.view=b.dataset.view;store.set('rv-view',state.view);renderHead();renderBody();}));
+document.querySelectorAll('#typeSeg button').forEach(b=>b.addEventListener('click',()=>{state.type=b.dataset.type;state.idx=0;renderHead();renderBody();}));
+$('shuffleBtn').addEventListener('click',()=>{const n=current().cards.length;const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}state.order=a;state.idx=0;renderBody();});
+$('prevBtn').addEventListener('click',()=>go(-1));
+$('nextBtn').addEventListener('click',()=>go(1));
+$('flipBtn').addEventListener('click',()=>{if(deckCard)deckCard.flip(!deckCard.isOpen());});
+$('revealAll').addEventListener('click',()=>{const cards=[...$('grid').children];const open=!cards.every(c=>c.isOpen());cards.forEach(c=>c.flip(open));$('revealAll').textContent=open?'Hide all answers':'Show all answers';});
+document.addEventListener('keydown',e=>{
+  if(state.view!=='deck'||$('deck').hidden)return;
+  const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||(t.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))))return;
+  if(e.key==='ArrowRight'){go(1);e.preventDefault();}
+  else if(e.key==='ArrowLeft'){go(-1);e.preventDefault();}
+  else if((e.key===' '||e.key==='Enter')&&deckCard&&t!==deckCard){deckCard.flip(!deckCard.isOpen());e.preventDefault();}
+});
+
+// ===== validation of reviews from Claude or the database =====
+function cleanReview(raw,id){
+  if(!raw||typeof raw!=='object')return null;
+  const str=(v,max=600)=>typeof v==='string'?v.slice(0,max):'';
+  const lessons=(Array.isArray(raw.lessons)?raw.lessons:[]).map(x=>str(typeof x==='string'?x:x&&x.name,120)).filter(Boolean).slice(0,20);
+  if(!lessons.length)lessons.push('Notes');
+  const fig=v=>v&&typeof v==='object'&&!Array.isArray(v)?JSON.parse(JSON.stringify(v)):undefined;
+  const pw=v=>v&&Array.isArray(v.rows)?{lhs:str(v.lhs,40)||'f(x)',rows:v.rows.slice(0,6).map(r=>[str(r&&r[0],80),str(r&&r[1],80)])}:undefined;
+  const cards=(Array.isArray(raw.cards)?raw.cards:[]).slice(0,150).map(c=>{
+    if(!c||typeof c!=='object')return null;
+    const t=['vocab','rule','example'].includes(c.t)?c.t:'example';
+    const q=str(c.q);if(!q)return null;
+    let l=Number.isInteger(c.l)?c.l:0;if(l<0||l>=lessons.length)l=0;
+    const out={l,t,q};
+    if(Array.isArray(c.blanks))out.blanks=c.blanks.slice(0,10).map(b=>str(String(b??''),120));
+    if(c.a)out.a=str(String(c.a),300);
+    if(Array.isArray(c.steps))out.steps=c.steps.slice(0,10).map(s=>str(String(s??''),300)).filter(Boolean);
+    if(c.hint)out.hint=str(c.hint,300);
+    for(const k of ['graph','agraph','nl','anl'])if(fig(c[k]))out[k]=fig(c[k]);
+    if(pw(c.pw))out.pw=pw(c.pw);if(pw(c.apw))out.apw=pw(c.apw);
+    return out;
+  }).filter(Boolean);
+  if(!cards.length)return null;
+  return {id,title:str(raw.title,120)||'Review',sub:str(raw.sub,160),lessons,cards,createdAt:num(raw.createdAt)?raw.createdAt:Date.now()};
+}
+
+// ===== saved reviews (db) =====
+let db=null,canWrite=true;
+function renderSaved(){
+  const ul=$('savedList');ul.replaceChildren();
+  const saved=state.reviews.filter(r=>r!==BUILTIN);
+  if(!db){$('savedNote').textContent='Saving reviews needs you to be signed in to Claude while you view this page.';}
+  if(!saved.length){ul.append(el('li','muted small','No saved reviews yet. The Piecewise & Absolute Value review is built into the page.'));return;}
+  saved.forEach(r=>{
+    const li=el('li');li.append(el('span','',`${r.title} · ${r.cards.length} cards`));
+    const open=el('a','btn sm','Open');open.href='#review-'+r.id;
+    const del=el('button','btn sm danger','Delete');del.type='button';
+    let armed=false;
+    del.addEventListener('click',async()=>{
+      if(!armed){armed=true;del.textContent='Click again to delete';setTimeout(()=>{armed=false;del.textContent='Delete';},4000);return;}
+      try{await db.doc('reviews/'+r.id).delete();}catch(e){setStatus('Could not delete. Only the page owner can delete reviews.','warn');}
+    });
+    li.append(open,del);ul.append(li);
+  });
+}
+(async()=>{
+  try{
+    const C=window.claude;if(!C||!C.use)return renderSaved();
+    db=await C.use('db');
+    if(!db){renderSaved();return;}
+    db.collection('reviews').onSnapshot(snap=>{
+      const list=[];
+      for(const d of snap.docs){const r=cleanReview(d.data(),d.id);if(r)list.push(r);}
+      list.sort((a,b)=>a.createdAt-b.createdAt);
+      state.reviews=[BUILTIN,...list];
+      renderSaved();route();
+    },()=>renderSaved());
+  }catch(e){renderSaved();}
+})();
+
+// ===== teacher: build a review from notes =====
+const setStatus=(t,k)=>{const s=$('tStatus');s.textContent=t;s.className='status'+(k?' '+k:'');};
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.append(s);});}
+let pdfReady=null;
+function getPdf(){
+  if(!pdfReady)pdfReady=(async()=>{
+    const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+    await loadScript(base+'pdf.worker.min.js'); // runs pdf.js on the page itself (no separate worker)
+    await loadScript(base+'pdf.min.js');
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';
+    return window.pdfjsLib;
+  })();
+  return pdfReady;
+}
+function parsePages(s,n){
+  s=(s||'').trim();if(!s)return [...Array(n).keys()].map(i=>i+1);
+  const set=new Set();
+  for(const part of s.split(',')){const m=part.trim().match(/^(\d+)\s*(?:-|–|to)\s*(\d+)$/);
+    if(m){for(let i=+m[1];i<=+m[2];i++)if(i>=1&&i<=n)set.add(i);}else if(/^\d+$/.test(part.trim())){const i=+part.trim();if(i>=1&&i<=n)set.add(i);}}
+  return [...set].sort((a,b)=>a-b);
+}
+async function pdfToImages(file,pagesStr){
+  const lib=await getPdf();
+  const doc=await lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
+  const pages=parsePages(pagesStr,doc.numPages);
+  const out=[];
+  for(const p of pages){
+    setStatus(`Reading page ${p} of ${file.name}…`);
+    const page=await doc.getPage(p);const vp1=page.getViewport({scale:1});const vp=page.getViewport({scale:Math.min(2,1500/vp1.width)});
+    const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+    const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+    await page.render({canvasContext:ctx,viewport:vp}).promise;
+    out.push(await new Promise(r=>cv.toBlob(r,'image/jpeg',.85)));
+  }
+  return out;
+}
+function buildPrompt(title,text,types,imgCount){
+  const want=[types.vocab&&'vocab',types.rule&&'rule',types.example&&'example'].filter(Boolean).join(', ');
+  return `You turn a teacher's class notes into review cards that the teacher goes over with students on a projector.
+${imgCount?`The ${imgCount} attached image(s) are pages of the notes, in order. Some pages may be an answer key: use its answers exactly.`:''}
+${text?`Notes text from the teacher:\n"""\n${text.slice(0,20000)}\n"""`:''}
+${title?`The teacher's title for this review: ${title}`:''}
+
+Make cards only of these types: ${want}.
+- vocab: a definition or term as a fill-in sentence.
+- rule: a key idea, rule, property or summary as a fill-in sentence or short question.
+- example: one problem from the notes (each part of a multi-part example is its own card), with the final answer and short steps to solve.
+Cover every vocabulary term, rule and example problem in the notes, in the order they appear. Skip name, date and period lines. One idea per card. Use the notes' own wording and numbers.
+If no answer key is given, solve each problem yourself and check it carefully.
+
+Return JSON only, no markdown fences:
+{"title": string, "sub": string (short subtitle like "Algebra 1 · Unit 5 notes"), "lessons": [string, ...] (one name per lesson or section in the notes), "cards": [card, ...]}
+card fields:
+- "l": index into lessons
+- "t": "vocab" | "rule" | "example"
+- "q": the question or fill-in text. Write each blank as ___ (three underscores).
+- "blanks": answers for the ___ blanks, in order (required when q has blanks)
+- "a": final answer for an example (short)
+- "steps": array of 1–5 short steps to solve (for examples; optional for rules)
+- "hint": optional one-line reminder from the notes
+- "pw" / "apw": optional piecewise function shown in the question / answer: {"lhs":"f(x)","rows":[["x + 3","x < 1"],["2x − 1","x ≥ 1"]]}
+- "graph" / "agraph": optional coordinate graph in the question / answer, when the notes show or ask for one: {"xmin":-6,"xmax":6,"ymin":-6,"ymax":6,"segs":[[x1,y1,x2,y2,end1,end2]],"pts":[[x,y,"c" or "o"]]}. Each seg is a straight line piece; ends are "a" arrow, "c" closed dot, "o" open dot, "" none. Draw curves as several short segs. Keep the window within 20 units each way.
+- "nl" / "anl": optional number line: {"min":-6,"max":6,"segs":[[from,to,end1,end2]],"pts":[[x,"c" or "o"]]} with the same end codes.
+Write math in plain Unicode (−, ≤, ≥, ≠, ½, x², √, |x|, ⌊x⌋, π). No LaTeX, no markdown.`;
+}
+async function build(){
+  const files=[...$('tFile').files];const text=$('tText').value.trim();
+  const types={vocab:$('kVocab').checked,rule:$('kRule').checked,example:$('kEx').checked};
+  if(!files.length&&!text){setStatus('Choose a notes file or paste some notes first.','warn');return;}
+  if(!types.vocab&&!types.rule&&!types.example){setStatus('Pick at least one card type.','warn');return;}
+  const btn=$('buildBtn');btn.disabled=true;
+  try{
+    const sample=window.claude&&await window.claude.use('sample');
+    if(!sample){setStatus('Building reviews needs you to be signed in to Claude while you view this page.','warn');return;}
+    let imgs=[];
+    if(files.length){
+      const lim=await sample.limits().catch(()=>({}));
+      if(!lim.images){setStatus('Reading pictures of pages isn’t available here. Paste the notes as text instead.','warn');return;}
+      for(const f of files){
+        if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))imgs.push(...await pdfToImages(f,$('tPages').value));
+        else imgs.push(f);
+      }
+      if(imgs.length>20){setStatus(`That’s ${imgs.length} pages. Please choose 20 pages or fewer with “Pages to use”.`,'warn');return;}
+    }
+    setStatus(`Claude is reading ${imgs.length?imgs.length+' page'+(imgs.length===1?'':'s'):'your notes'} and writing cards. This can take a minute or two…`);
+    const val=await sample.json(buildPrompt($('tTitle').value.trim(),text,types,imgs.length),{images:imgs,modelTier:'complex'});
+    const r=cleanReview(val,'r'+Date.now().toString(36));
+    if(!r){setStatus('Claude didn’t return any cards. Try again, or try fewer pages.','warn');return;}
+    if($('tTitle').value.trim())r.title=$('tTitle').value.trim().slice(0,120);
+    state.preview=r;
+    setStatus(`Made ${r.cards.length} cards. Check them in the preview above, then save.`,'ok');
+    location.hash='review-'+r.id;route();window.scrollTo({top:0,behavior:'smooth'});
+  }catch(e){
+    const code=e&&e.code;
+    setStatus(code==='not_granted'?'Claude wasn’t given permission to read the notes.':code==='rate_limited'?'Claude is busy right now. Wait a minute and try again.':'Something went wrong reading the notes. Try again, or try fewer pages.','warn');
+  }finally{btn.disabled=false;}
+}
+$('buildBtn').addEventListener('click',build);
+async function savePreview(){
+  const r=state.preview;if(!r)return;
+  if(!db){alertBar('Saving needs you to be signed in to Claude while you view this page.');return;}
+  try{
+    const {id,...data}=r;data.createdAt=Date.now();
+    await db.doc('reviews/'+id).set(data);
+    state.preview=null;
+    state.reviews=state.reviews.filter(x=>x.id!==id).concat([{...r,createdAt:data.createdAt}]);
+    location.hash='review-'+id;route();
+  }catch(e){alertBar('Could not save. Only the page owner can save reviews.');}
+}
+function alertBar(msg){const pb=$('previewBar').querySelector('.previewbar p');if(pb)pb.textContent=msg;}
+
+// Teacher tools only work where Claude runs the page (claude.ai); hide them elsewhere, e.g. GitHub Pages
+const onClaude=()=>!!(window.claude&&window.claude.use);
+if(!onClaude())$('footLink').parentElement.hidden=true;
+route();renderSaved();
+}
+</script>
+</body>
+</html>
