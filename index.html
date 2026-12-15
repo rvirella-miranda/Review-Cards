@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Math Review</title>
-<meta name="claude:search" content="A class review page of flip-style cards for vocabulary, rules and example problems. Each card shows a question or fill-in-the-blank, and clicking it reveals the answer or the steps to solve, with graphs and number lines where needed. Pages from a notebook look with taped sticky notes on graph paper. A teacher can upload new notes to build more review sets.">
+<meta name="claude:search" content="A class review page of flip-style cards for vocabulary, rules and example problems, loaded from JSON files. Each card shows a question or fill-in-the-blank, and clicking it reveals the answer or steps, with graphs and number lines. Notebook look with taped sticky notes on graph paper, plus an editor for changing cards and downloading the JSON.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Lora:ital,wght@1,500;1,600&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -150,6 +150,25 @@ textarea.field{resize:vertical;line-height:1.5;min-height:90px}
 .footlink:hover{color:var(--ink);background:var(--panel)}
 @media (max-width:560px){.deck .card{padding:28px 18px 20px;min-height:300px}.card{padding:24px 18px 18px}.cnum{margin-left:0;width:100%}}
 @media (prefers-reduced-motion: reduce){.blank.on,.ansbox{animation:none}.tab,.grid .card{transform:none !important}}
+
+/* editor */
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.ed-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.ed-card{position:relative;background:var(--panel);border:2px solid var(--ol);border-radius:14px;box-shadow:4px 4px 0 var(--sh);padding:16px 16px 12px;margin-top:22px}
+.ed-card h3{margin:0;font-size:15px;font-weight:700;flex:1}
+.ed-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ed-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 12px}
+.ed-card label.f{margin-top:10px;font-size:14px}
+.ed-card .field{font-size:16px;padding:8px 10px}
+.ed-card textarea.field{min-height:64px}
+.ed-card details{margin-top:12px;font-size:14px}
+.ed-card summary{cursor:pointer;font-weight:600;color:var(--muted)}
+.ed-err{color:var(--warn);font-size:13px;font-weight:600;margin:4px 0 0}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px !important}
+.note{margin-top:18px;padding:12px 16px;border:2px dashed var(--ans);border-radius:14px;background:var(--panel);font-weight:600}
+.note .btn{margin:8px 8px 0 0}
+.howto{margin:10px 0 0;padding-left:1.3em;line-height:1.7}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--paper);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -157,290 +176,100 @@ textarea.field{resize:vertical;line-height:1.5;min-height:90px}
   <header>
     <div>
       <p class="kicker">Math Review</p>
-      <h1 id="title">Review</h1>
+      <h1 id="title">Loading…</h1>
       <p class="sub" id="sub"></p>
     </div>
-    <div class="seg" role="group" aria-label="View">
+    <div class="seg" role="group" aria-label="View" id="viewSeg">
       <button type="button" data-view="deck" aria-pressed="true">One at a time</button>
       <button type="button" data-view="grid" aria-pressed="false">All cards</button>
     </div>
   </header>
   <nav class="tabs" id="tabs" aria-label="Reviews"></nav>
-  <div id="previewBar"></div>
-  <div class="bar">
-    <div class="filters">
+  <div id="notice"></div>
+
+  <div id="reviewView">
+    <div class="bar">
       <div class="seg" role="group" aria-label="Card type" id="typeSeg">
         <button type="button" data-type="all" aria-pressed="true">All</button>
         <button type="button" data-type="vocab" aria-pressed="false">Vocab</button>
         <button type="button" data-type="rule" aria-pressed="false">Rules</button>
         <button type="button" data-type="example" aria-pressed="false">Examples</button>
       </div>
+      <div class="filters">
+        <button type="button" class="btn sm" id="shuffleBtn">Shuffle</button>
+        <button type="button" class="btn sm" id="revealAll" hidden>Show all answers</button>
+      </div>
     </div>
-    <div class="filters">
-      <button type="button" class="btn sm" id="shuffleBtn">Shuffle</button>
-      <button type="button" class="btn sm" id="revealAll" hidden>Show all answers</button>
-    </div>
+    <div class="chips" id="lessonChips" role="group" aria-label="Lesson"></div>
+    <section id="deck" class="deck">
+      <div id="deckCard"></div>
+      <div class="prog"><span id="progBar"></span></div>
+      <div class="nav">
+        <button type="button" class="btn" id="prevBtn">← Back</button>
+        <button type="button" class="btn primary" id="flipBtn">Show answer</button>
+        <button type="button" class="btn" id="nextBtn">Next →</button>
+      </div>
+      <p class="keys">Click the card or press Space to show the answer. Arrow keys move between cards.</p>
+    </section>
+    <section id="grid" class="grid" hidden></section>
+    <p class="empty" id="empty" hidden>No cards match these filters.</p>
   </div>
-  <div class="chips" id="lessonChips" role="group" aria-label="Lesson"></div>
-  <section id="deck" class="deck">
-    <div id="deckCard"></div>
-    <div class="prog"><span id="progBar"></span></div>
-    <div class="nav">
-      <button type="button" class="btn" id="prevBtn">← Back</button>
-      <button type="button" class="btn primary" id="flipBtn">Show answer</button>
-      <button type="button" class="btn" id="nextBtn">Next →</button>
-    </div>
-    <p class="keys">Click the card or press Space to show the answer. Arrow keys move between cards.</p>
-  </section>
-  <section id="grid" class="grid" hidden></section>
-  <p class="empty" id="empty" hidden>No cards match these filters.</p>
 
-  <section id="teacher" hidden>
+  <section id="editView" hidden>
     <div class="panel">
-      <h2>Make a new review</h2>
-      <p class="muted">Upload your guided notes (a PDF or photos of the pages). Include the answer key pages if you have them, so the answers match yours. Claude reads the pages and turns every vocab word, rule and example problem into a card. You check the preview before you save it.</p>
+      <h2>Edit this review</h2>
+      <p class="muted">Changes show up on this page right away, but only on this computer. To keep them, download the file and upload it to the <code>reviews</code> folder on GitHub in place of the old one, with the same name.</p>
+      <div class="ed-top">
+        <button type="button" class="btn primary" id="dlBtn">Download .json</button>
+        <button type="button" class="btn" id="copyBtn">Copy JSON</button>
+        <button type="button" class="btn" id="doneBtn">Done editing</button>
+      </div>
+      <p class="status" id="edStatus" aria-live="polite"></p>
       <div class="row2">
-        <label class="f">Review title<input class="field" id="tTitle" type="text" placeholder="Unit 5: Exponential Functions"></label>
-        <label class="f">Pages to use (optional)<input class="field" id="tPages" type="text" placeholder="1-10"></label>
+        <label class="f">File name<input class="field" id="edFile" type="text"></label>
+        <label class="f">Title<input class="field" id="edTitle" type="text"></label>
       </div>
-      <label class="f">Notes file<input class="field" id="tFile" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" multiple></label>
-      <label class="f">Or paste notes as text (optional)<textarea class="field" id="tText" placeholder="Paste vocab lists, rules or problems here"></textarea></label>
-      <p class="f" style="margin-bottom:0">Card types to make</p>
-      <div class="checks">
-        <label><input type="checkbox" id="kVocab" checked> Vocab</label>
-        <label><input type="checkbox" id="kRule" checked> Rules</label>
-        <label><input type="checkbox" id="kEx" checked> Example problems</label>
-      </div>
-      <div class="nav" style="justify-content:flex-start"><button type="button" class="btn primary" id="buildBtn">Build review</button></div>
-      <p class="status" id="tStatus" aria-live="polite"></p>
+      <label class="f">Subtitle<input class="field" id="edSub" type="text"></label>
+      <label class="f">Lessons (one per line, in order)<textarea class="field" id="edLessons"></textarea></label>
     </div>
+    <div id="edCards"></div>
+    <div class="nav" style="justify-content:flex-start"><button type="button" class="btn" id="addCard">+ Add a card at the end</button></div>
+  </section>
+
+  <section id="filesView" hidden>
     <div class="panel">
-      <h2>Saved reviews</h2>
-      <p class="muted small" id="savedNote">Reviews you save appear as tabs at the top of this page for anyone you share it with.</p>
-      <ul class="saved" id="savedList"></ul>
+      <h2>Review files</h2>
+      <p class="muted">Each review is one <code>.json</code> file in the <code>reviews</code> folder. The file <code>reviews/index.json</code> lists which ones show up as tabs, in order.</p>
+      <p style="margin:14px 0 0;font-weight:700">To add a new review on GitHub</p>
+      <ol class="howto">
+        <li>Upload the new <code>.json</code> file into the <code>reviews</code> folder.</li>
+        <li>Open <code>reviews/index.json</code>, click the pencil, and add the file name to the list, with quotes and a comma: <code>"unit-5.json"</code></li>
+        <li>Commit. The site updates in a minute or two.</li>
+      </ol>
+      <div class="ed-top">
+        <label class="btn" style="display:inline-flex;align-items:center">Open a .json file to preview<input id="openFile" type="file" accept=".json,application/json" hidden></label>
+        <button type="button" class="btn" id="newReview">Start a new review from scratch</button>
+      </div>
+      <p class="status" id="fStatus" aria-live="polite"></p>
     </div>
   </section>
-  <footer class="foot"><a class="footlink" id="footLink" href="#teacher">Teacher tools</a></footer>
+
+  <footer class="foot">
+    <a class="footlink" id="editLink" href="#edit">Edit this review</a>
+    <a class="footlink" href="#files">Review files</a>
+  </footer>
 </main>
 
 <script>
 {
-// ===== built-in review: Algebra 1 Lessons 1–4 =====
-const F1={lhs:'f(x)',rows:[['x + 3','x < 1'],['2x − 1','x ≥ 1']]};
-const G={xmin:-6,xmax:6,ymin:-6,ymax:6};
-const floorSegs=k=>{const s=[];for(let n=-5;n<=4;n++){const y=n+k;if(y>=-5&&y<=5)s.push([n,y,n+1,y,'c','o']);}return s;};
-const BUILTIN={
-  id:'alg1-piecewise-abs',title:'Piecewise & Absolute Value',sub:'Algebra 1 · Lessons 1–4 guided notes',
-  lessons:['Piecewise Functions','Step Functions','Graphing Absolute Value','Absolute Value Equations & Inequalities'],
-  cards:[
-  {l:0,t:'vocab',q:'A piecewise function is a function made of ___ or more rules. Each rule only works on its own part of the ___ (the x-values).',blanks:['two','domain']},
-  {l:0,t:'rule',q:'For < or >, draw an ___ circle. The endpoint is NOT included.',blanks:['open']},
-  {l:0,t:'rule',q:'For ≤ or ≥, draw a ___ circle. The endpoint IS included.',blanks:['closed']},
-  {l:0,t:'rule',q:'To evaluate a piecewise function, first find the ___ that matches the x-value, then substitute.',blanks:['rule']},
-  {l:0,t:'example',q:'Evaluate f(−2).',pw:F1,a:'f(−2) = 1',steps:['−2 < 1, so use the rule x + 3.','(−2) + 3 = 1']},
-  {l:0,t:'example',q:'Evaluate f(1).',pw:F1,a:'f(1) = 1',steps:['1 ≥ 1, so use the rule 2x − 1.','2(1) − 1 = 1']},
-  {l:0,t:'example',q:'Evaluate f(4).',pw:F1,a:'f(4) = 7',steps:['4 ≥ 1, so use the rule 2x − 1.','2(4) − 1 = 7']},
-  {l:0,t:'example',q:'A phone plan costs $30 per month for up to 5 GB of data. Each GB over 5 costs $10 more. Write a piecewise function for the cost C(g) of using g gigabytes.',
-    apw:{lhs:'C(g)',rows:[['30','0 ≤ g ≤ 5'],['30 + 10(g − 5)','g > 5']]},steps:['Up to 5 GB, the cost stays at $30.','Past 5 GB, add $10 for each GB over 5. That is 10(g − 5).']},
-  {l:0,t:'example',q:'Same phone plan. How much does it cost to use 8 GB?',a:'C(8) = $60',steps:['8 > 5, so use 30 + 10(g − 5).','30 + 10(8 − 5) = 30 + 30 = 60']},
-  {l:0,t:'example',q:'Graph f(x). At x = 1, which circle goes at (1, 4) and which goes at (1, 1)?',pw:F1,a:'Open circle at (1, 4). Closed circle at (1, 1).',
-    agraph:{...G,segs:[[-6,-3,1,4,'a','o'],[1,1,3.5,6,'c','a']]},
-    steps:['Make a table for each rule, starting at the boundary x = 1.','Rule 1 (x < 1): x = −2 → 1, x = 0 → 3, x = 1 → 4 (open).','Rule 2 (x ≥ 1): x = 1 → 1 (closed), x = 2 → 3, x = 3 → 5.','Plot each rule only on its own part of the domain.']},
-  {l:0,t:'example',q:'Write a piecewise function for this graph.',graph:{...G,segs:[[-6,2,-1,2,'a','c'],[-1,0,5,6,'o','a']]},
-    apw:{lhs:'f(x)',rows:[['2','x ≤ −1'],['x + 1','x > −1']]},steps:['Left piece: horizontal line y = 2 with a closed circle at x = −1, so x ≤ −1.','Right piece: slope 1 and y-intercept 1, so x + 1. Open circle at x = −1, so x > −1.']},
-
-  {l:1,t:'vocab',q:'A step function is a piecewise function made of horizontal pieces. Its graph looks like ___.',blanks:['stairs']},
-  {l:1,t:'vocab',q:'The greatest integer function is written f(x) = ⌊x⌋. ⌊x⌋ = the greatest ___ that is less than or equal to x.',blanks:['integer']},
-  {l:1,t:'rule',q:'If x is not an integer, move to the ___ on the number line until you hit an integer. That is always rounding ___.',blanks:['left','down']},
-  {l:1,t:'rule',q:'Each step of ⌊x⌋ has a ___ circle on the left and an ___ circle on the right.',blanks:['closed','open']},
-  {l:1,t:'rule',q:'In f(x) = ⌊x⌋ + 2, the + 2 outside the brackets moves every step ___ 2 units.',blanks:['up']},
-  {l:1,t:'example',q:'Evaluate ⌊3.7⌋.',a:'3',steps:['3 ≤ 3.7 < 4','The greatest integer at or below 3.7 is 3.']},
-  {l:1,t:'example',q:'Evaluate ⌊−1.2⌋.',a:'−2',steps:['−1.2 is between −2 and −1.','Move left on the number line to −2.']},
-  {l:1,t:'example',q:'Evaluate ⌊5⌋.',a:'5',steps:['5 is already an integer, so it stays 5.']},
-  {l:1,t:'example',q:'Evaluate ⌊−0.5⌋.',a:'−1',steps:['−0.5 is between −1 and 0.','Move left to −1.']},
-  {l:1,t:'example',q:'Graph f(x) = ⌊x⌋.',a:'Each step is 1 unit long, with a closed circle on the left and an open circle on the right.',agraph:{xmin:-5,xmax:5,ymin:-5,ymax:5,segs:floorSegs(0)},
-    steps:['−2 ≤ x < −1 → −2','−1 ≤ x < 0 → −1','0 ≤ x < 1 → 0','1 ≤ x < 2 → 1','2 ≤ x < 3 → 2']},
-  {l:1,t:'example',q:'For f(x) = ⌊x⌋ + 2, find f(1.4).',a:'f(1.4) = 3',steps:['⌊1.4⌋ = 1','1 + 2 = 3']},
-  {l:1,t:'example',q:'For f(x) = ⌊x⌋ + 2, find f(−2.5).',a:'f(−2.5) = −1',steps:['⌊−2.5⌋ = −3','−3 + 2 = −1']},
-  {l:1,t:'example',q:'Graph f(x) = ⌊x⌋ + 2.',a:'Draw the parent steps, then slide each one up 2.',agraph:{xmin:-5,xmax:5,ymin:-5,ymax:5,segs:floorSegs(2)},
-    steps:['Start with the steps of ⌊x⌋.','Move every step up 2 units. Circles stay closed on the left, open on the right.']},
-  {l:1,t:'example',q:'A parking garage charges $3 per hour or any part of an hour. How much does it cost to park 1.5 hours?',a:'$6',steps:['Part of an hour counts as a full hour, so 1.5 hours is charged as 2 hours.','2 × $3 = $6']},
-  {l:1,t:'example',q:'Same parking garage. How much does it cost to park 3 hours?',a:'$9',steps:['3 hours is exactly 3 full hours.','3 × $3 = $9']},
-  {l:1,t:'rule',q:'In the parking garage problem, the cost rounds ___ to the next whole hour. So the circles flip: ___ on the left and ___ on the right.',blanks:['up','open','closed'],
-    hint:'Always read the situation: does part of an hour count as a full hour (round up) or not count yet (round down)?'},
-
-  {l:2,t:'example',q:'Complete the table for f(x) = |x| when x = −2, −1, 0, 1, 2.',a:'2, 1, 0, 1, 2',agraph:{...G,segs:[[-6,6,0,0,'a',''],[0,0,6,6,'','a']],pts:[[0,0,'c']]},
-    steps:['Absolute value is distance from 0, so it is never negative.','|−2| = 2, |−1| = 1, |0| = 0, |1| = 1, |2| = 2']},
-  {l:2,t:'vocab',q:'For the parent function f(x) = |x|, the vertex is ___, the axis of symmetry is ___, the domain is ___, and the range is ___. Its shape is a ___.',
-    blanks:['(0, 0)','x = 0','all real numbers','y ≥ 0','V']},
-  {l:2,t:'rule',q:'Write |x| as a piecewise function.',apw:{lhs:'|x|',rows:[['−x','x < 0'],['x','x ≥ 0']]},steps:['For negative x, take the opposite to make it positive.','For x ≥ 0, x is already positive (or zero).']},
-  {l:2,t:'rule',q:'In vertex form f(x) = a|x − h| + k, the vertex is ___ and the axis of symmetry is x = ___.',blanks:['(h, k)','h']},
-  {l:2,t:'rule',q:'In f(x) = a|x − h| + k: if a > 0, the graph opens ___. If a < 0, it opens ___.',blanks:['up','down']},
-  {l:2,t:'rule',q:'Watch the sign! |x − 3| moves ___ 3. |x + 3| moves ___ 3. + k moves up, − k moves ___.',blanks:['right','left','down']},
-  {l:2,t:'rule',q:'If |a| > 1, the graph is ___ (vertical stretch). If 0 < |a| < 1, it is ___ (vertical shrink).',blanks:['narrower','wider']},
-  {l:2,t:'rule',q:'Graphing shortcut: plot the vertex. From the vertex, go right 1 and up ___ units. Do the same going left 1, then draw the V.',blanks:['a']},
-  {l:2,t:'example',q:'Graph f(x) = −2|x + 1| + 4. Give the vertex, which way it opens, wider / narrower / same, the axis of symmetry, and the range.',
-    a:'Vertex (−1, 4) · opens down · narrower · x = −1 · y ≤ 4',agraph:{...G,segs:[[-6,-6,-1,4,'a',''],[-1,4,4,-6,'','a']],pts:[[-1,4,'c']]},
-    steps:['h = −1 (opposite sign), k = 4, a = −2.','a < 0, so it opens down. |a| = 2 > 1, so it is narrower.','From the vertex, go right 1 and down 2 → (0, 2). Mirror it on the left → (−2, 2).']},
-  {l:2,t:'example',q:'Graph g(x) = ½|x| − 2. Give the vertex, which way it opens, wider / narrower / same, the axis of symmetry, and the range.',
-    a:'Vertex (0, −2) · opens up · wider · x = 0 · y ≥ −2',agraph:{...G,segs:[[-6,1,0,-2,'a',''],[0,-2,6,1,'','a']],pts:[[0,-2,'c']]},
-    steps:['h = 0, k = −2, a = ½.','a > 0, so it opens up. |a| = ½ < 1, so it is wider.','From the vertex, go right 2 and up 1 → (2, −1).']},
-  {l:2,t:'example',q:'Write the equation of this graph.',graph:{...G,segs:[[-2.5,6,2,-3,'a',''],[2,-3,6,5,'','a']],pts:[[2,-3,'c'],[1,-1,'c'],[3,-1,'c']]},
-    a:'f(x) = 2|x − 2| − 3',steps:['Find the vertex (h, k): (2, −3).','From the vertex, move right 1. You go up 2 to reach the graph, so a = 2.','Put it in a|x − h| + k.']},
-
-  {l:3,t:'vocab',q:'Absolute value is distance. |x| = 5 means x is 5 units from zero, so x = ___ or x = ___.',blanks:['5','−5']},
-  {l:3,t:'rule',q:'Step 1 for absolute value equations: always ___ the absolute value first (get |…| by itself).',blanks:['isolate']},
-  {l:3,t:'rule',q:'After isolating, look at the number on the other side. Positive → ___ solutions. Zero → ___ solution. Negative → ___ solution.',blanks:['two','one','no'],hint:'A distance can’t be negative!'},
-  {l:3,t:'example',q:'Solve |x − 4| = 7.',a:'x = 11 or x = −3',steps:['x − 4 = 7 or x − 4 = −7','x = 11 or x = −3']},
-  {l:3,t:'example',q:'Solve 3|x + 2| − 5 = 7.',a:'x = 2 or x = −6',steps:['Add 5: 3|x + 2| = 12','Divide by 3: |x + 2| = 4','x + 2 = 4 or x + 2 = −4','x = 2 or x = −6']},
-  {l:3,t:'example',q:'Solve |2x − 1| + 6 = 2.',a:'No solution',steps:['Subtract 6: |2x − 1| = −4','An absolute value can’t equal a negative number.']},
-  {l:3,t:'rule',q:'|A| < c or |A| ≤ c is “Less thAND.” Write −c < A < c. The graph is ___ two points.',blanks:['between']},
-  {l:3,t:'rule',q:'|A| > c or |A| ≥ c is “GreatOR.” Write A < −c or A > c. The graph goes ___ in both directions.',blanks:['outward']},
-  {l:3,t:'example',q:'Solve and graph |x − 3| ≤ 5.',a:'−2 ≤ x ≤ 8',anl:{min:-4,max:10,segs:[[-2,8,'c','c']]},steps:['Less thAND: −5 ≤ x − 3 ≤ 5','Add 3 to all three parts: −2 ≤ x ≤ 8','≤ means closed circles.']},
-  {l:3,t:'example',q:'Solve and graph |2x + 1| > 7.',a:'x < −4 or x > 3',anl:{min:-6,max:6,segs:[[-6,-4,'a','o'],[3,6,'o','a']]},steps:['GreatOR: 2x + 1 < −7 or 2x + 1 > 7','2x < −8 or 2x > 6','x < −4 or x > 3','> means open circles, and the arrows go outward.']},
-  {l:3,t:'example',q:'Solve and graph |x + 1| + 4 < 6.',a:'−3 < x < 1',anl:{min:-6,max:6,segs:[[-3,1,'o','o']]},steps:['Isolate first: |x + 1| < 2','−2 < x + 1 < 2','−3 < x < 1','< means open circles.']}
-  ]
-};
-
-// ===== built-in review: Unit 4 Linear Equations (pages 1–10) =====
-const LW={xmin:-5,xmax:5,ymin:-5,ymax:5};
-function ln(m,b,w=LW){let x1=w.xmin,x2=w.xmax;if(m!==0){const xa=(w.ymin-b)/m,xb=(w.ymax-b)/m;x1=Math.max(x1,Math.min(xa,xb));x2=Math.min(x2,Math.max(xa,xb));}return [x1,m*x1+b,x2,m*x2+b,'a','a'];}
-const gr=(segs,pts,w=LW)=>({...w,segs,pts:pts||[]});
-const PARENT=gr([ln(1,0)]);
-const perpQ=(s,a,steps)=>({l:5,t:'example',q:`Find the perpendicular slope to m = ${s}.`,a:`⊥ m = ${a}`,steps});
-const sn=v=>v===0.5?'½':v<0?'−'+(-v):String(v);
-const tf=(n,a,m,b)=>({l:8,t:'example',q:`f(x) = x is shown. Describe the transformation ${n}, and give its slope and y-intercept.`,graph:PARENT,a:`${a} · m = ${sn(m)}, b = ${sn(b)}`,agraph:gr([ln(m,b)])});
-const UNIT4={
-  id:'alg1-unit4-linear',title:'Unit 4: Linear Equations',sub:'Algebra 1 · Unit 4 guided notes, pages 1–10',
-  lessons:['Slope from Linear Equations','Point-Slope Form','Standard Form','Graphing Linear Equations','Applications','Parallel & Perpendicular Lines','Parallel Lines & Equations','Perpendicular Lines & Equations','Transformations'],
-  cards:[
-  {l:0,t:'vocab',q:'The easiest form of a linear equation to find the slope from is ___ form. To get an equation in this form, solve for ___. Then the ___ of x is the slope.',blanks:['slope-intercept','y','coefficient'],hint:'y = mx + b → m = slope'},
-  {l:0,t:'example',q:'Find the slope: 3y = 6x + 15',a:'y = 2x + 5, so m = 2',steps:['Divide every term by 3.','y = 2x + 5']},
-  {l:0,t:'example',q:'Find the slope: −y = −4x + 7',a:'y = 4x − 7, so m = 4',steps:['Divide every term by −1.','y = 4x − 7']},
-  {l:0,t:'example',q:'Find the slope: ⅖y = 2x − 12',a:'y = 5x − 30, so m = 5',steps:['Multiply both sides by 5/2, the reciprocal of ⅖.','y = 5x − 30']},
-  {l:0,t:'example',q:'Find the slope: y − 3 = 2(x + 1)',a:'y = 2x + 5, so m = 2',steps:['Distribute: y − 3 = 2x + 2','Add 3: y = 2x + 5']},
-  {l:0,t:'example',q:'Find the slope: 4y + 2 = 5x − 3',a:'y = (5/4)x − 5/4, so m = 5/4',steps:['Subtract 2: 4y = 5x − 5','Divide by 4: y = (5/4)x − 5/4']},
-  {l:0,t:'example',q:'Find the slope: 3(x − 1) = −y + 2x',a:'y = −x + 3, so m = −1',steps:['Distribute: 3x − 3 = −y + 2x','Subtract 2x: x − 3 = −y','Divide by −1: y = −x + 3']},
-  {l:0,t:'example',q:'Find the slope: x − 5y = 20',a:'y = ⅕x − 4, so m = ⅕',steps:['Subtract x: −5y = −x + 20','Divide by −5: y = ⅕x − 4']},
-  {l:0,t:'example',q:'Find the slope: 3x + 6y = 9',a:'y = −½x + 3/2, so m = −½',steps:['Subtract 3x: 6y = −3x + 9','Divide by 6: y = −½x + 3/2']},
-  {l:0,t:'example',q:'Find the slope: x = −½y − 3',a:'y = −2x − 6, so m = −2',steps:['Add 3: x + 3 = −½y','Multiply both sides by −2: −2x − 6 = y']},
-
-  {l:1,t:'vocab',q:'Point-slope form is a form of a linear equation written with the ___ (m) and a ___ (x₁, y₁).',blanks:['slope','point'],hint:'y − y₁ = m(x − x₁)'},
-  {l:1,t:'example',q:'What are the point and slope? y − 10 = 3(x − 5)',a:'Point (5, 10), slope 3',steps:['Match it to y − y₁ = m(x − x₁).','x₁ = 5, y₁ = 10, m = 3']},
-  {l:1,t:'example',q:'What are the point and slope? y + 2 = −(x + 5)',a:'Point (−5, −2), slope −1',steps:['y + 2 means y − (−2), so y₁ = −2.','x + 5 means x − (−5), so x₁ = −5.','The − in front means m = −1.']},
-  {l:1,t:'example',q:'What are the point and slope? y = −⅓(x − 18)',a:'Point (18, 0), slope −⅓',steps:['y is the same as y − 0, so y₁ = 0.','x₁ = 18 and m = −⅓']},
-  {l:1,t:'example',q:'Write an equation in point-slope form of a line that goes through (3, 5) and has a slope of 6.',a:'y − 5 = 6(x − 3)',steps:['Start with y − y₁ = m(x − x₁).','Plug in m = 6, x₁ = 3, y₁ = 5.']},
-  {l:1,t:'example',q:'Write an equation in point-slope form of a line that goes through (−9, −3) and has a slope of −½.',a:'y + 3 = −½(x + 9)',steps:['y − (−3) = −½(x − (−9))','Simplify the double negatives: y + 3 = −½(x + 9)']},
-  {l:1,t:'example',q:'Write an equation in point-slope form of a line that goes through (6, −7) and has a slope of 1.',a:'y + 7 = x − 6',steps:['y − (−7) = 1(x − 6)','y + 7 = x − 6']},
-  {l:1,t:'rule',q:'To write an equation from two points, find the slope with the ___ if it is not given.',blanks:['slope formula'],hint:'m = (y₂ − y₁) / (x₂ − x₁)'},
-  {l:1,t:'example',q:'Write an equation in point-slope form of a line that goes through (2, 4) and (3, 6).',a:'y − 4 = 2(x − 2)',steps:['m = (6 − 4) / (3 − 2) = 2/1 = 2','Use the point (2, 4): y − 4 = 2(x − 2)']},
-  {l:1,t:'example',q:'Write an equation in point-slope form of a line that goes through (−8, −10) and (−4, −11).',a:'y + 11 = −¼(x + 4)',steps:['m = (−11 + 10) / (−4 + 8) = −1/4','Use the point (−4, −11): y + 11 = −¼(x + 4)'],hint:'Using (−8, −10) is also correct: y + 10 = −¼(x + 8).'},
-  {l:1,t:'example',q:'Write an equation in point-slope form of the function in the table: (1, −5), (1.25, −4.5), (1.5, −4), (1.75, −3.5), (2, −3).',a:'y + 5 = 2(x − 1)',steps:['Pick two points: (1, −5) and (2, −3).','m = (−3 + 5) / (2 − 1) = 2','y + 5 = 2(x − 1)']},
-  {l:1,t:'example',q:'Write an equation in point-slope form of the graphed line.',graph:gr([ln(1/3,-4/3)],[[1,-1,'c'],[4,0,'c']]),a:'y + 1 = ⅓(x − 1)',steps:['Pick a point on the line: (1, −1).','Count rise over run: up 1, right 3, so m = ⅓.','y + 1 = ⅓(x − 1)']},
-
-  {l:2,t:'vocab',q:'Standard form of a linear equation is Ax + By = C, where A, B and C are ___ and A is a ___ number.',blanks:['integers','positive']},
-  {l:2,t:'example',q:'Convert to standard form: y = 2x + 10',a:'2x − y = −10',steps:['Subtract 2x: −2x + y = 10','Multiply by −1 so A is positive: 2x − y = −10']},
-  {l:2,t:'example',q:'Convert to standard form: y = ¾x − 2',a:'3x − 4y = 8',steps:['Subtract ¾x: −¾x + y = −2','Multiply by −4 to clear the fraction and make A positive: 3x − 4y = 8']},
-  {l:2,t:'example',q:'Convert to standard form: y − 6 = 5(x + 2)',a:'5x − y = −16',steps:['Distribute: y − 6 = 5x + 10','Add 6: y = 5x + 16','Subtract 5x: −5x + y = 16','Multiply by −1: 5x − y = −16']},
-  {l:2,t:'rule',q:'To write an equation in standard form from two points: identify a ___ and a ___. Write the equation in ___ form. Convert to ___ form. Convert to ___ form and make sure A is a positive whole number.',blanks:['slope','point','point-slope','slope-intercept','standard']},
-  {l:2,t:'example',q:'Write an equation in point-slope, slope-intercept and standard form of a line that goes through (−6, 12) and has a slope of −⅔.',a:'y − 12 = −⅔(x + 6)  ·  y = −⅔x + 8  ·  2x + 3y = 24',steps:['Point-slope: y − 12 = −⅔(x + 6)','Distribute: y − 12 = −⅔x − 4. Add 12: y = −⅔x + 8','Add ⅔x: ⅔x + y = 8','Multiply by 3: 2x + 3y = 24']},
-  {l:2,t:'example',q:'Write an equation in point-slope, slope-intercept and standard form of a line that goes through (1, −7) and (2, −9).',a:'y + 7 = −2(x − 1)  ·  y = −2x − 5  ·  2x + y = −5',steps:['m = (−9 + 7) / (2 − 1) = −2','Point-slope: y + 7 = −2(x − 1)','Distribute: y + 7 = −2x + 2. Subtract 7: y = −2x − 5','Add 2x: 2x + y = −5']},
-  {l:2,t:'example',q:'Write an equation of the table in point-slope, slope-intercept and standard form: (1, 6), (2, 9), (3, 12), (4, 15), (5, 18).',a:'y − 6 = 3(x − 1)  ·  y = 3x + 3  ·  3x − y = −3',steps:['m = (9 − 6) / (2 − 1) = 3','Point-slope: y − 6 = 3(x − 1)','y − 6 = 3x − 3. Add 6: y = 3x + 3','Subtract 3x: −3x + y = 3. Multiply by −1: 3x − y = −3']},
-  {l:2,t:'example',q:'Write the equation of the graph in standard form.',graph:gr([ln(4/3,4)],[[-3,0,'c'],[0,4,'c']]),a:'4x − 3y = −12',steps:['y-intercept: b = 4. Rise 4, run 3, so m = 4/3.','y = (4/3)x + 4','Subtract (4/3)x: −(4/3)x + y = 4','Multiply by −3: 4x − 3y = −12']},
-
-  {l:3,t:'vocab',q:'A linear equation can always be graphed by converting it to slope-intercept form by solving for ___. Then the line can be graphed with the ___ and the ___.',blanks:['y','slope (m)','y-intercept (b)']},
-  {l:3,t:'vocab',q:'Equations in standard form can be graphed by finding and plotting the x- and y-___. The x-intercept is where ___. It is also called a ___. The y-intercept is where ___.',blanks:['intercepts','y = 0','zero','x = 0']},
-  {l:3,t:'rule',q:'A linear equation in point-slope form can be graphed with the ___ and the ___ from the equation.',blanks:['point','slope']},
-  {l:3,t:'example',q:'Graph y = −2x + 3. Find the x-intercept, y-intercept and slope. Is (1, 1) a solution?',a:'x-int 1.5 · y-int 3 · slope −2 · Yes, (1, 1) is a solution',agraph:gr([ln(-2,3)],[[0,3,'c'],[1.5,0,'c']]),
-    steps:['x-intercept: set y = 0. 0 = −2x + 3, so x = 1.5','y-intercept: b = 3. Slope: m = −2','Check (1, 1): −2(1) + 3 = 1 ✓']},
-  {l:3,t:'example',q:'Graph 3y + 15 = x. Find the x-intercept, y-intercept and slope. Is (−2, 5) a solution?',a:'x-int 15 · y-int −5 · slope ⅓ · No, (−2, 5) is not a solution',agraph:gr([ln(1/3,-5,G)],[[0,-5,'c'],[3,-4,'c']],G),
-    steps:['Solve for y: 3y = x − 15, so y = ⅓x − 5','x-intercept: 3(0) + 15 = x, so x = 15','y-intercept −5, slope ⅓','Check (−2, 5): 3(5) + 15 = 30, not −2 ✗']},
-  {l:3,t:'example',q:'Graph 3x − 4y = −12. Find the x-intercept, y-intercept and slope. Is (3, 7) a solution?',a:'x-int −4 · y-int 3 · slope ¾ · No, (3, 7) is not a solution',agraph:gr([ln(.75,3)],[[-4,0,'c'],[0,3,'c']]),
-    steps:['x-intercept: y = 0, so 3x = −12 and x = −4','y-intercept: x = 0, so −4y = −12 and y = 3','Slope: rise 3, run 4, so m = ¾','Check (3, 7): 3(3) − 4(7) = −19, not −12 ✗']},
-  {l:3,t:'example',q:'Graph y − 4 = 2(x + 3). Find the x-intercept, y-intercept and slope. Is (−3, 4) a solution?',a:'x-int −5 · y-int 10 · slope 2 · Yes, (−3, 4) is a solution',agraph:gr([ln(2,10)],[[-5,0,'c'],[-3,4,'c']]),
-    steps:['Plot the point (−3, 4) and use the slope 2.','Slope-intercept: y − 4 = 2x + 6, so y = 2x + 10','x-intercept: 0 = 2x + 10, so x = −5. y-intercept: 10','(−3, 4) is the point in the equation, so it is a solution ✓']},
-
-  {l:4,t:'rule',q:'Linear equations are best written in y = mx + b when a ___ (m) and an ___ (b) are given.',blanks:['slope / rate of change','initial amount']},
-  {l:4,t:'rule',q:'Linear equations are best written in standard form when there are two ___ for two different ___. It is especially important to ___ the variables.',blanks:['rates','variables','define']},
-  {l:4,t:'rule',q:'Linear equations are best written in point-slope form when a ___ (m) and a ___ (x₁, y₁) are given. The point will NOT be the starting amount.',blanks:['slope / rate of change','point']},
-  {l:4,t:'rule',q:'When given two sets of information, it’s best to make a ___ and find the ___. Then write the equation in slope-intercept or point-slope form.',blanks:['table','slope']},
-  {l:4,t:'example',q:'Bryker is spending an average of $9 per day. After 4 days he has $121 left. Write a linear equation and solve to find how much money Bryker will have left after 7 days.',a:'y = −9x + 157 · $94 left',steps:['m = −9, point (4, 121)','Point-slope: y − 121 = −9(x − 4)','y − 121 = −9x + 36, so y = −9x + 157','x = 7: y = −9(7) + 157 = 94']},
-  {l:4,t:'example',q:'An airplane with no fuel weighs 2575 lbs. Each gallon of gasoline added weighs 6 lbs. Write and solve a linear equation to find the plane’s weight after 56 gallons of fuel.',a:'y = 6x + 2575 · 2911 pounds',steps:['Starting amount b = 2575 (the point (0, 2575)). Rate m = 6.','y = 6x + 2575','x = 56: y = 6(56) + 2575 = 2911']},
-  {l:4,t:'example',q:'Hamburgers cost $2.75 per pound and chicken costs $3.50 per pound. David has $75. Write and solve a linear equation to find how many pounds of chicken he can afford if he buys 12 pounds of hamburger.',a:'2.75x + 3.50y = 75 · 12 lbs of chicken',steps:['Define: x = lbs of hamburger, y = lbs of chicken.','2.75x + 3.50y = 75','x = 12: 33 + 3.50y = 75','3.50y = 42, so y = 12']},
-  {l:4,t:'example',q:'Space center tickets cost a price per ticket plus a processing fee. Dylan buys 4 tickets for $72 and Ethan buys 6 tickets for $102. Write and solve a linear equation to find the cost of 11 tickets.',a:'y = 15x + 12 · $177',steps:['Points: (4, 72) and (6, 102)','m = (102 − 72) / (6 − 4) = 30/2 = 15','y − 72 = 15(x − 4), so y = 15x + 12','x = 11: y = 15(11) + 12 = 177']},
-
-  {l:5,t:'vocab',q:'Parallel lines are lines that never ___. Parallel lines have the ___ slopes.',blanks:['intersect','same']},
-  {l:5,t:'vocab',q:'Perpendicular lines intersect at a ___ angle. Perpendicular lines have ___ slopes. To find perpendicular slopes, ___ the fraction and ___ the sign.',blanks:['90°','opposite reciprocal','flip','change']},
-  perpQ('2/3','−3/2',['Flip the fraction: 3/2','Change the sign: −3/2']),
-  perpQ('−7','1/7',['Write −7 as −7/1.','Flip: −1/7. Change the sign: 1/7']),
-  perpQ('1','−1',['Write 1 as 1/1. Flipping gives 1/1.','Change the sign: −1']),
-  perpQ('0','undefined',['A slope of 0 is a horizontal line.','A line perpendicular to it is vertical, so the slope is undefined.']),
-  {l:5,t:'example',q:'Parallel, perpendicular or neither? Line A goes through (−2, 3) and (2, 6). Line B goes through (3, 3) and (6, −1).',a:'Perpendicular',steps:['A: m = (6 − 3) / (2 + 2) = 3/4','B: m = (−1 − 3) / (6 − 3) = −4/3','3/4 and −4/3 are opposite reciprocals.']},
-  {l:5,t:'example',q:'Parallel, perpendicular or neither? Line C goes through (−4, 7) and (−2, 6). Line D goes through (2, −2) and (12, 3).',a:'Neither',steps:['C: m = (6 − 7) / (−2 + 4) = −1/2','D: m = (3 + 2) / (12 − 2) = 5/10 = 1/2','Not the same, and not opposite reciprocals.']},
-  {l:5,t:'example',q:'Parallel, perpendicular or neither? Line E goes through (1, 7) and (1, 5). Line F goes through (−7, 8) and (−7, 16).',a:'Parallel',steps:['E: m = (5 − 7) / (1 − 1) = −2/0, undefined','F: m = (16 − 8) / (−7 + 7) = 8/0, undefined','Both lines are vertical, so they are parallel.']},
-  {l:5,t:'example',q:'Parallel, perpendicular or neither? y = 2x + 10 and 5y = 10x − 5',a:'Parallel',steps:['First line: m = 2','Divide the second by 5: y = 2x − 1, so m = 2','Same slope → parallel']},
-  {l:5,t:'example',q:'Parallel, perpendicular or neither? 4y = 24x − 8 and x + 6y = 30',a:'Perpendicular',steps:['Divide by 4: y = 6x − 2, so m = 6','6y = −x + 30, so y = −⅙x + 5 and m = −⅙','6 and −⅙ are opposite reciprocals.']},
-  {l:5,t:'example',q:'Parallel, perpendicular or neither? 4x − 4y = 16 and 12x + 12y = 48',a:'Perpendicular',steps:['−4y = −4x + 16, so y = x − 4 and m = 1','12y = −12x + 48, so y = −x + 4 and m = −1','1 and −1 are opposite reciprocals.']},
-  {l:5,t:'example',q:'Parallel, perpendicular or neither? y = 10 and y = −10',a:'Parallel',agraph:gr([[-5,4,5,4,'a','a'],[-5,-4,5,-4,'a','a']]),steps:['Both are horizontal lines (slope 0).'],hint:'Graph drawn at y = 4 and y = −4 to fit the grid.'},
-  {l:5,t:'example',q:'Parallel, perpendicular or neither? x = 9 and y = 9',a:'Perpendicular',steps:['x = 9 is vertical. y = 9 is horizontal.','A vertical line and a horizontal line meet at 90°.']},
-  {l:5,t:'example',q:'Parallel, perpendicular or neither? x = 13 and x = 7',a:'Parallel',steps:['Both are vertical lines (undefined slope).']},
-
-  {l:6,t:'rule',q:'Parallel lines have the ___ slopes. To write the equation of a parallel line, find the ___ of the given line. Use the same slope and the given ___ to write the equation.',blanks:['same','slope','point']},
-  {l:6,t:'rule',q:'A line parallel to the x-axis (or any horizontal line) is ___, with a ___ slope and a ___ equation.',blanks:['horizontal','zero','y =']},
-  {l:6,t:'rule',q:'A line parallel to the y-axis (or any vertical line) is ___, with an ___ slope and an ___ equation.',blanks:['vertical','undefined','x =']},
-  {l:6,t:'example',q:'Write the equation in slope-intercept form of a line parallel to y = (4/3)x + 5 that goes through (12, 3).',a:'y = (4/3)x − 13',steps:['Parallel, so m = 4/3.','y − 3 = (4/3)(x − 12)','y − 3 = (4/3)x − 16','Add 3: y = (4/3)x − 13']},
-  {l:6,t:'example',q:'Write the equation in slope-intercept form of a line parallel to 3y = 2x − 3 that goes through (−3, 4).',a:'y = ⅔x + 6',steps:['Divide by 3: y = ⅔x − 1, so m = ⅔.','y = mx + b: 4 = ⅔(−3) + b','4 = −2 + b, so b = 6']},
-  {l:6,t:'example',q:'Write the equation in slope-intercept form of a line parallel to 9x + 3y = 18 that goes through (−1, −4).',a:'y = −3x − 7',steps:['3y = −9x + 18, so y = −3x + 6 and m = −3.','y + 4 = −3(x + 1)','y + 4 = −3x − 3, so y = −3x − 7']},
-  {l:6,t:'example',q:'Write the equation of the line parallel to the line on the grid that goes through (−2, 7).',graph:gr([ln(-4,0)]),a:'y = −4x − 1',agraph:gr([ln(-4,-1)],[[0,-1,'c'],[-1,3,'c']]),steps:['The line on the grid falls 4 for every 1 to the right, so m = −4.','y = mx + b: 7 = −4(−2) + b','7 = 8 + b, so b = −1']},
-  {l:6,t:'example',q:'Write the equation of a line parallel to the y-axis that goes through (−7, −10).',a:'x = −7',steps:['Parallel to the y-axis means vertical: x = (the x-value).']},
-  {l:6,t:'example',q:'Write the equation of a line parallel to the x-axis that goes through (12, 8).',a:'y = 8',steps:['Parallel to the x-axis means horizontal: y = (the y-value).']},
-  {l:6,t:'example',q:'Write the equation of a line parallel to y = 10 that goes through (−5, 15).',a:'y = 15',steps:['y = 10 is horizontal, so the parallel line is horizontal too.','Use the y-value of the point: y = 15']},
-  {l:6,t:'example',q:'Write the equation of a line parallel to x = 2 that goes through (7, 18).',a:'x = 7',steps:['x = 2 is vertical, so the parallel line is vertical too.','Use the x-value of the point: x = 7']},
-
-  {l:7,t:'rule',q:'Perpendicular lines have ___ slopes. To write the equation of a perpendicular line, find the ___ of the given line. Find the perpendicular slope by ___ the fraction and ___ the sign. Then use the perpendicular slope and the point.',blanks:['opposite reciprocal','slope','flipping','changing']},
-  {l:7,t:'rule',q:'A line perpendicular to the x-axis (or any horizontal line) is ___, with an ___ slope and an ___ equation.',blanks:['vertical','undefined','x =']},
-  {l:7,t:'rule',q:'A line perpendicular to the y-axis (or any vertical line) is ___, with a ___ slope and a ___ equation.',blanks:['horizontal','zero','y =']},
-  {l:7,t:'example',q:'Write the equation in slope-intercept form of a line perpendicular to y = x + 5 that goes through (3, 2).',a:'y = −x + 5',steps:['Slope of y = x + 5 is 1, so ⊥ m = −1.','y − 2 = −1(x − 3)','y − 2 = −x + 3, so y = −x + 5']},
-  {l:7,t:'example',q:'Write the equation in slope-intercept form of a line perpendicular to x + 5y = 15 that goes through (0, 1).',a:'y = 5x + 1',steps:['5y = −x + 15, so y = −⅕x + 3 and m = −⅕.','⊥ m = 5','(0, 1) is the y-intercept, so b = 1.']},
-  {l:7,t:'example',q:'Write the equation in slope-intercept form of a line perpendicular to 2x − 5y = −10 that goes through (4, −5).',a:'y = −(5/2)x + 5',steps:['−5y = −2x − 10, so y = ⅖x + 2 and m = ⅖.','⊥ m = −5/2','−5 = −(5/2)(4) + b, so −5 = −10 + b and b = 5']},
-  {l:7,t:'example',q:'Write the equation of the line perpendicular to the line on the grid that goes through (4, 3).',graph:gr([ln(2,-2)]),a:'y = −½x + 5',agraph:gr([ln(-0.5,5)],[[4,3,'c'],[0,5,'c']]),steps:['The line on the grid has m = 2, so ⊥ m = −½.','y − 3 = −½(x − 4)','y − 3 = −½x + 2, so y = −½x + 5']},
-  {l:7,t:'example',q:'Write the equation of a line that goes through (0, 18) and is perpendicular to the y-axis.',a:'y = 18',steps:['Perpendicular to the y-axis means horizontal: y = (the y-value).']},
-  {l:7,t:'example',q:'Write the equation of a line that goes through (−7, 8) and is perpendicular to the x-axis.',a:'x = −7',steps:['Perpendicular to the x-axis means vertical: x = (the x-value).']},
-  {l:7,t:'example',q:'Write the equation of a line perpendicular to y = 8 that goes through (−7, 5).',a:'x = −7',steps:['y = 8 is horizontal, so the perpendicular line is vertical.','Use the x-value of the point: x = −7']},
-  {l:7,t:'example',q:'Write the equation of a line perpendicular to x = −5 that goes through (−11, 12).',a:'y = 12',steps:['x = −5 is vertical, so the perpendicular line is horizontal.','Use the y-value of the point: y = 12']},
-
-  {l:8,t:'vocab',q:'f(x) = x is the linear ___ function. Its slope is m = ___ and its y-intercept is b = ___.',blanks:['parent','1','0'],graph:PARENT},
-  tf('f(x) + 2','Translation up 2',1,2),
-  tf('f(x) − 2','Translation down 2',1,-2),
-  tf('f(x + 2)','Translation left 2',1,2),
-  tf('f(x − 2)','Translation right 2',1,-2),
-  tf('2f(x)','Dilation: vertical stretch by a factor of 2 (|a| > 1, steeper)',2,0),
-  tf('½f(x)','Dilation: vertical compression by a factor of ½ (|a| < 1, less steep)',0.5,0),
-  tf('−f(x)','Reflection over the x-axis',-1,0),
-  {l:8,t:'rule',q:'f(x) → f(x) + d is a ___ translation. f(x) + d shifts the line ___ d units. f(x) − d shifts the line ___ d units.',blanks:['vertical','up','down']},
-  {l:8,t:'rule',q:'f(x) → f(x + c) is a ___ translation. f(x + c) shifts the line ___ c units. f(x − c) shifts the line ___ c units.',blanks:['horizontal','left','right']},
-  {l:8,t:'rule',q:'f(x) → af(x) is a ___ stretch or compression (dilation). If |a| > 1, the line is vertically ___ and the slope is steeper. If |a| < 1, it is vertically ___ and the slope is less steep.',blanks:['vertical','stretched','compressed']},
-  {l:8,t:'rule',q:'f(x) → f(bx) is a ___ stretch or compression. If |b| > 1, the line is horizontally ___ and steeper. If |b| < 1, it is horizontally ___ and less steep.',blanks:['horizontal','compressed','stretched']},
-  {l:8,t:'rule',q:'f(x) → −f(x) is a ___ over the x-axis. The line is ___ over the x-axis and the slope has the ___ sign.',blanks:['reflection','flipped','opposite']},
-  {l:8,t:'example',q:'Describe the transformations to f(x) = x: f(x − 3) + 9',a:'Right 3, up 9',steps:['x − 3 inside the parentheses: horizontal shift right 3.','+ 9 outside: vertical shift up 9.']},
-  {l:8,t:'example',q:'Describe the transformations to f(x) = x: −4f(x)',a:'Reflection over the x-axis and a vertical stretch by a factor of 4 (steeper slope)',steps:['The negative sign reflects the line over the x-axis.','|−4| > 1, so it is a vertical stretch by a factor of 4.']},
-  {l:8,t:'example',q:'Write the function notation for a linear function with these transformations to the parent function: translation down 7, translation left 8, reflection over the x-axis.',a:'−f(x + 8) − 7',steps:['Down 7: − 7 outside','Left 8: x + 8 inside','Reflection over the x-axis: − in front of f']},
-  {l:8,t:'example',q:'Write the function notation for a linear function with these transformations to the parent function: translation right 10, vertical compression by ½.',a:'½f(x − 10)',steps:['Right 10: x − 10 inside','Vertical compression by ½: ½ in front of f']},
-  {l:8,t:'example',q:'Write the function notation that shows the transformation from f(x) to p(x). (f(x) is the lower line, p(x) the upper line.)',graph:gr([ln(1,0),ln(1,3)]),a:'p(x) = f(x) + 3',steps:['p(x) is the same line moved up 3.','Up 3 is + 3 outside: f(x) + 3']},
-  {l:8,t:'example',q:'The graph of f(x) = x is shown. Graph 3f(x) and describe the transformation.',graph:PARENT,a:'Vertical stretch by a factor of 3 (steeper slope, m = 3)',agraph:gr([ln(3,0)],[[-1,-3,'c'],[0,0,'c'],[1,3,'c']]),steps:['Multiply each y-value by 3: (−1, −3), (0, 0), (1, 3).','The slope becomes 3, so the line is steeper.']}
-  ]
-};
-const BUILTINS=[BUILTIN,UNIT4];
-
-// ===== helpers =====
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 const TYPE_LABEL={vocab:'Vocabulary',rule:'Key idea',example:'Example'};
+const num=v=>typeof v==='number'&&isFinite(v);
+const slug=s=>String(s||'review').toLowerCase().replace(/\.json$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'review';
 
 // ===== figures =====
-const num=v=>typeof v==='number'&&isFinite(v);
 function graphSVG(g,cls){
   const xmin=num(g.xmin)?g.xmin:-6,xmax=num(g.xmax)?g.xmax:6,ymin=num(g.ymin)?g.ymin:-6,ymax=num(g.ymax)?g.ymax:6;
   if(xmax<=xmin||ymax<=ymin||xmax-xmin>40||ymax-ymin>40)return null;
@@ -475,7 +304,7 @@ function nlSVG(n,cls){
   const min=num(n.min)?Math.round(n.min):-6,max=num(n.max)?Math.round(n.max):6;
   if(max<=min||max-min>40)return null;
   const W=560,pad=26,Y=30,X=x=>pad+(x-min)*(W-pad*2)/(max-min);
-  let o=`<line class="axis" x1="6" y1="${Y}" x2="${W-6}" y2="${Y}"/><path fill="currentColor" d="M2,${Y} L12,${Y-6} L12,${Y+6}Z M${W-2},${Y} L${W-12},${Y-6} L${W-12},${Y+6}Z" style="color:var(--ink)"/>`;
+  let o=`<line class="axis" x1="6" y1="${Y}" x2="${W-6}" y2="${Y}"/><path d="M2,${Y} L12,${Y-6} L12,${Y+6}Z M${W-2},${Y} L${W-12},${Y-6} L${W-12},${Y+6}Z" style="fill:var(--ink)"/>`;
   for(let x=min;x<=max;x++)o+=`<line class="axis" x1="${X(x)}" y1="${Y-6}" x2="${X(x)}" y2="${Y+6}"/><text class="tick" x="${X(x)}" y="${Y+24}" text-anchor="middle">${x<0?'−'+(-x):x}</text>`;
   const dots=[];
   for(const s of (Array.isArray(n.segs)?n.segs:[])){
@@ -497,46 +326,48 @@ function pwEl(p){
   const br=document.createElementNS('http://www.w3.org/2000/svg','svg');br.setAttribute('class','brace');br.setAttribute('viewBox','0 0 16 100');br.setAttribute('preserveAspectRatio','none');
   br.innerHTML='<path d="M13,2 C6,2 7,8 7,20 L7,40 C7,47 5,50 2,50 C5,50 7,53 7,60 L7,80 C7,92 6,98 13,98" vector-effect="non-scaling-stroke"/>';
   const t=el('table');
-  for(const r of p.rows){const tr=el('tr');tr.append(el('td','',String(r[0]??'')),el('td','',String(r[1]??'')));t.append(tr);}
+  for(const r of p.rows){if(!Array.isArray(r))continue;const tr=el('tr');tr.append(el('td','',String(r[0]??'')),el('td','',String(r[1]??'')));t.append(tr);}
   w.append(br,t);return w;
 }
-function figs(c,pre){
-  const out=[];
-  const g=c[pre+'graph'],n=c[pre+'nl'],p=c[pre+'pw'];
-  const cls=pre?'a':'q';
-  if(p){const e=pwEl(p);if(e)out.push(e);}
+function figs(c,ans){
+  const out=[],cls=ans?'a':'q';
+  const p=ans?c.answerPiecewise:c.piecewise,g=ans?c.answerGraph:c.graph,n=ans?c.answerNumberLine:c.numberLine;
+  if(p&&typeof p==='object'){const e=pwEl(p);if(e)out.push(e);}
   const f=el('div','figs');
   if(g&&typeof g==='object'){const s=graphSVG(g,cls);if(s)f.append(s);}
   if(n&&typeof n==='object'){const s=nlSVG(n,cls);if(s)f.append(s);}
   if(f.childNodes.length)out.push(f);
   return out;
 }
-const hasAnswer=c=>!!(c.a||c.apw||c.agraph||c.anl||(c.steps&&c.steps.length));
+const list=v=>Array.isArray(v)?v.filter(x=>x!=null&&String(x).trim()!=='').map(String):[];
 
-// ===== card render =====
+// ===== card =====
 function cardEl(c,review,info){
-  const card=el('article','card t-'+c.t);
+  const type=TYPE_LABEL[c.type]?c.type:'example';
+  const card=el('article','card t-'+type);
   const head=el('div','chead');
-  head.append(el('span','badge '+c.t,TYPE_LABEL[c.t]||'Question'));
-  const ln=review.lessons[c.l];if(ln)head.append(el('span','lesson',ln));
+  head.append(el('span','badge '+type,TYPE_LABEL[type]));
+  const ln=review.lessons[(c.lesson|0)-1];if(ln)head.append(el('span','lesson',ln));
   if(info)head.append(el('span','cnum',info));
   card.append(head);
   const q=el('p','qtext');
-  const parts=String(c.q||'').split('___');const blanks=[];
-  parts.forEach((s,i)=>{q.append(document.createTextNode(s));if(i<parts.length-1){const b=el('span','blank');b.setAttribute('aria-label','blank');b.textContent=' ';blanks.push(b);q.append(b);}});
-  card.append(q,...figs(c,''));
-  const box=el('div','ansbox');box.hidden=true;
-  if(hasAnswer(c)){
-    box.append(el('p','alabel',c.a&&!(c.steps&&c.steps.length)?'ANSWER':'ANSWER & STEPS'));
-    if(c.a)box.append(el('p','afinal',c.a));
-    box.append(...figs(c,'a'));
-    if(Array.isArray(c.steps)&&c.steps.length){const ol=el('ol','steps');c.steps.forEach(s=>ol.append(el('li','',s)));box.append(ol);}
+  const parts=String(c.question||'').split('___');const blanks=[];const ans=list(c.blanks);
+  parts.forEach((s,i)=>{q.append(document.createTextNode(s));if(i<parts.length-1){const b=el('span','blank');b.textContent=' ';blanks.push(b);q.append(b);}});
+  card.append(q,...figs(c,false));
+  const box=el('div','ansbox');
+  const steps=list(c.steps);
+  const hasA=c.answer||c.answerPiecewise||c.answerGraph||c.answerNumberLine||steps.length;
+  if(hasA){
+    box.append(el('p','alabel',steps.length?'ANSWER & STEPS':'ANSWER'));
+    if(c.answer)box.append(el('p','afinal',String(c.answer)));
+    box.append(...figs(c,true));
+    if(steps.length){const ol=el('ol','steps');steps.forEach(s=>ol.append(el('li','',s)));box.append(ol);}
   }
-  if(c.hint){const h=el('p','hint',c.hint);box.append(h);}
+  if(c.hint)box.append(el('p','hint',String(c.hint)));
   card.append(box);
   let open=false;
   const set=v=>{open=v;
-    blanks.forEach((b,i)=>{b.textContent=v?(c.blanks&&c.blanks[i]!=null?String(c.blanks[i]):'?'):' ';b.classList.toggle('on',v);});
+    blanks.forEach((b,i)=>{b.textContent=v?(ans[i]??'?'):' ';b.classList.toggle('on',v);});
     box.hidden=!v||!box.childNodes.length;card.setAttribute('aria-expanded',String(v));if(card.onflip)card.onflip(v);};
   card.tabIndex=0;card.setAttribute('role','button');
   card.addEventListener('click',()=>set(!open));
@@ -547,63 +378,72 @@ function cardEl(c,review,info){
 }
 
 // ===== state =====
-const state={reviews:[...BUILTINS],preview:null,cur:BUILTIN.id,view:store.get('rv-view')||'deck',type:'all',lesson:-1,order:null,idx:0};
-const reviewById=id=>(state.preview&&state.preview.id===id)?state.preview:state.reviews.find(r=>r.id===id);
-const current=()=>reviewById(state.cur)||BUILTIN;
-function filtered(){
-  const r=current();let list=r.cards.map((c,i)=>({c,i}));
-  if(state.type!=='all')list=list.filter(x=>x.c.t===state.type);
-  if(state.lesson>=0)list=list.filter(x=>x.c.l===state.lesson);
-  if(state.order){const pos=new Map(state.order.map((v,k)=>[v,k]));list.sort((a,b)=>(pos.get(a.i)??0)-(pos.get(b.i)??0));}
-  return list;
+const state={loaded:false,reviews:[],cur:null,view:store.get('rv-view')||'deck',type:'all',lesson:-1,order:null,idx:0,mode:'review',edited:new Set()};
+const current=()=>state.reviews.find(r=>r.id===state.cur)||state.reviews[0];
+function makeReview(data,file){
+  if(!data||typeof data!=='object'||!Array.isArray(data.cards))throw new Error('This file has no "cards" list.');
+  if(!Array.isArray(data.lessons)||!data.lessons.length)data.lessons=['Notes'];
+  if(!data.title)data.title=String(file).replace(/\.json$/,'');
+  return {id:slug(file),file,data,get title(){return this.data.title},get sub(){return this.data.subtitle||''},get lessons(){return this.data.lessons},get cards(){return this.data.cards}};
 }
-
+function filtered(){
+  const r=current();if(!r)return [];
+  let l=r.cards.map((c,i)=>({c,i}));
+  if(state.type!=='all')l=l.filter(x=>(TYPE_LABEL[x.c.type]?x.c.type:'example')===state.type);
+  if(state.lesson>=0)l=l.filter(x=>(x.c.lesson|0)-1===state.lesson);
+  if(state.order){const pos=new Map(state.order.map((v,k)=>[v,k]));l.sort((a,b)=>(pos.get(a.i)??1e9)-(pos.get(b.i)??1e9));}
+  return l;
+}
 function renderTabs(){
   const nav=$('tabs');nav.replaceChildren();
-  const all=state.preview?[...state.reviews,state.preview]:state.reviews;
-  all.forEach((r,k)=>{
-    const b=el('button','tab c'+((k%5)+1)+(r===state.preview?' preview':''));b.type='button';
-    b.append(el('span','',r.title));b.append(el('small','',r===state.preview?'Preview · not saved yet':`${r.cards.length} cards`));
+  state.reviews.forEach((r,k)=>{
+    const b=el('button','tab c'+((k%5)+1)+(r.local?' preview':''));b.type='button';
+    b.append(el('span','',r.title));
+    b.append(el('small','',(r.local?'Preview from your computer · ':state.edited.has(r.id)?'Edited, not uploaded · ':'')+`${r.cards.length} cards`));
     b.setAttribute('aria-current',String(r.id===state.cur));
     b.addEventListener('click',()=>{location.hash='review-'+r.id;});
     nav.append(b);
   });
-  nav.hidden=all.length<2;
+  nav.hidden=state.reviews.length<2;
 }
 function renderHead(){
-  const r=current();$('title').textContent=r.title;$('sub').textContent=r.sub||'';document.title=r.title+' · Math Review';
+  const r=current();
+  $('title').textContent=r?r.title:'Math Review';$('sub').textContent=r?r.sub:'';document.title=(r?r.title+' · ':'')+'Math Review';
   const ch=$('lessonChips');ch.replaceChildren();
-  const opts=[[-1,'All lessons'],...r.lessons.map((n,i)=>[i,(r.lessons.length>1?`L${i+1} · `:'')+n])];
-  if(r.lessons.length>1)opts.forEach(([v,lab])=>{const b=el('button','chip',lab);b.type='button';b.setAttribute('aria-pressed',String(state.lesson===v));
-    b.addEventListener('click',()=>{state.lesson=v;state.idx=0;renderHead();renderBody();});ch.append(b);});
-  ch.hidden=r.lessons.length<2;
+  if(r&&r.lessons.length>1){
+    [[-1,'All lessons'],...r.lessons.map((n,i)=>[i,`L${i+1} · ${n}`])].forEach(([v,lab])=>{
+      const b=el('button','chip',lab);b.type='button';b.setAttribute('aria-pressed',String(state.lesson===v));
+      b.addEventListener('click',()=>{state.lesson=v;state.idx=0;renderHead();renderBody();});ch.append(b);});
+  }
+  ch.hidden=!r||r.lessons.length<2;
   document.querySelectorAll('#typeSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.type===state.type)));
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));
-  const pb=$('previewBar');pb.replaceChildren();
-  if(state.preview&&state.cur===state.preview.id){
-    const bar=el('div','previewbar');bar.append(el('p','','This is a preview. Click through the cards and check the answers, then save it to the site.'));
-    const save=el('button','btn primary sm','Save review');save.type='button';save.addEventListener('click',savePreview);
-    const drop=el('button','btn sm danger','Discard');drop.type='button';drop.addEventListener('click',()=>{state.preview=null;location.hash='teacher';route();});
-    bar.append(save,drop);pb.append(bar);
+  const nt=$('notice');nt.replaceChildren();
+  if(r&&state.edited.has(r.id)&&state.mode==='review'){
+    const n=el('div','note');n.append(el('div','',`You edited this review on this computer. Download ${r.file} and upload it to GitHub to keep the changes.`));
+    const d=el('button','btn sm primary','Download .json');d.type='button';d.addEventListener('click',()=>download(r));
+    const e=el('a','btn sm','Keep editing');e.href='#edit';
+    n.append(d,e);nt.append(n);
   }
 }
 let deckCard=null;
 function renderBody(){
-  const list=filtered();const r=current();
-  $('empty').hidden=list.length>0;
+  const r=current();const items=filtered();
+  $('empty').hidden=!r||items.length>0;
   const isDeck=state.view==='deck';
-  $('deck').hidden=!isDeck||!list.length;$('grid').hidden=isDeck||!list.length;$('revealAll').hidden=isDeck;
+  $('deck').hidden=!isDeck||!items.length;$('grid').hidden=isDeck||!items.length;$('revealAll').hidden=isDeck;
+  if(!r)return;
   if(isDeck){
-    if(state.idx>=list.length)state.idx=Math.max(0,list.length-1);
-    const it=list[state.idx];if(!it){$('deckCard').replaceChildren();return;}
-    deckCard=cardEl(it.c,r,`${state.idx+1} of ${list.length}`);
+    if(state.idx>=items.length)state.idx=Math.max(0,items.length-1);
+    const it=items[state.idx];if(!it){$('deckCard').replaceChildren();return;}
+    deckCard=cardEl(it.c,r,`${state.idx+1} of ${items.length}`);
     deckCard.onflip=v=>{$('flipBtn').textContent=v?'Hide answer':'Show answer';};
     $('flipBtn').textContent='Show answer';
     $('deckCard').replaceChildren(deckCard);
-    $('progBar').style.width=((state.idx+1)/list.length*100)+'%';
-    $('prevBtn').disabled=state.idx===0;$('nextBtn').disabled=state.idx>=list.length-1;
+    $('progBar').style.width=((state.idx+1)/items.length*100)+'%';
+    $('prevBtn').disabled=state.idx===0;$('nextBtn').disabled=state.idx>=items.length-1;
   }else{
-    const g=$('grid');g.replaceChildren(...list.map(x=>cardEl(x.c,r)));
+    $('grid').replaceChildren(...items.map(x=>cardEl(x.c,r)));
     $('revealAll').textContent='Show all answers';
   }
 }
@@ -612,14 +452,20 @@ function go(d){const n=filtered().length;state.idx=Math.max(0,Math.min(n-1,state
 // ===== routing =====
 function route(){
   const h=location.hash.slice(1);
-  const teacher=h==='teacher'&&!!(window.claude&&window.claude.use);
-  $('teacher').hidden=!teacher;$('footLink').textContent=teacher?'Back to review':'Teacher tools';$('footLink').href=teacher?'#':'#teacher';
-  if(h.startsWith('review-')){const id=h.slice(7);if(reviewById(id)&&id!==state.cur){state.cur=id;state.lesson=-1;state.type='all';state.idx=0;state.order=null;}}
-  else if(!reviewById(state.cur))state.cur=BUILTIN.id;
-  renderTabs();renderHead();renderBody();
-  if(teacher)$('teacher').scrollIntoView({behavior:'smooth',block:'start'});
+  if(h.startsWith('review-')){const id=h.slice(7);if(state.reviews.some(r=>r.id===id)&&id!==state.cur){state.cur=id;state.lesson=-1;state.type='all';state.idx=0;state.order=null;}}
+  if(!current()&&state.reviews.length)state.cur=state.reviews[0].id;
+  state.mode=h==='edit'&&current()?'edit':h==='files'?'files':'review';
+  $('reviewView').hidden=state.mode!=='review'||!current();
+  $('viewSeg').hidden=state.mode!=='review';
+  $('editView').hidden=state.mode!=='edit';
+  $('filesView').hidden=state.mode!=='files'&&(state.reviews.length>0||!state.loaded);
+  $('editLink').hidden=!current();
+  renderTabs();renderHead();
+  if(state.mode==='review')renderBody();
+  if(state.mode==='edit')renderEditor();
 }
 addEventListener('hashchange',route);
+function showReview(id){if(location.hash==='#review-'+id)route();else location.hash='review-'+id;}
 
 // ===== controls =====
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{state.view=b.dataset.view;store.set('rv-view',state.view);renderHead();renderBody();}));
@@ -628,190 +474,139 @@ $('shuffleBtn').addEventListener('click',()=>{const n=current().cards.length;con
 $('prevBtn').addEventListener('click',()=>go(-1));
 $('nextBtn').addEventListener('click',()=>go(1));
 $('flipBtn').addEventListener('click',()=>{if(deckCard)deckCard.flip(!deckCard.isOpen());});
-$('revealAll').addEventListener('click',()=>{const cards=[...$('grid').children];const open=!cards.every(c=>c.isOpen());cards.forEach(c=>c.flip(open));$('revealAll').textContent=open?'Hide all answers':'Show all answers';});
+$('revealAll').addEventListener('click',()=>{const cs=[...$('grid').children];const open=!cs.every(c=>c.isOpen());cs.forEach(c=>c.flip(open));$('revealAll').textContent=open?'Hide all answers':'Show all answers';});
 document.addEventListener('keydown',e=>{
-  if(state.view!=='deck'||$('deck').hidden)return;
+  if(state.mode!=='review'||state.view!=='deck'||$('deck').hidden)return;
   const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||(t.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))))return;
   if(e.key==='ArrowRight'){go(1);e.preventDefault();}
   else if(e.key==='ArrowLeft'){go(-1);e.preventDefault();}
   else if((e.key===' '||e.key==='Enter')&&deckCard&&t!==deckCard){deckCard.flip(!deckCard.isOpen());e.preventDefault();}
 });
 
-// ===== validation of reviews from Claude or the database =====
-function cleanReview(raw,id){
-  if(!raw||typeof raw!=='object')return null;
-  const str=(v,max=600)=>typeof v==='string'?v.slice(0,max):'';
-  const lessons=(Array.isArray(raw.lessons)?raw.lessons:[]).map(x=>str(typeof x==='string'?x:x&&x.name,120)).filter(Boolean).slice(0,20);
-  if(!lessons.length)lessons.push('Notes');
-  const fig=v=>v&&typeof v==='object'&&!Array.isArray(v)?JSON.parse(JSON.stringify(v)):undefined;
-  const pw=v=>v&&Array.isArray(v.rows)?{lhs:str(v.lhs,40)||'f(x)',rows:v.rows.slice(0,6).map(r=>[str(r&&r[0],80),str(r&&r[1],80)])}:undefined;
-  const cards=(Array.isArray(raw.cards)?raw.cards:[]).slice(0,150).map(c=>{
-    if(!c||typeof c!=='object')return null;
-    const t=['vocab','rule','example'].includes(c.t)?c.t:'example';
-    const q=str(c.q);if(!q)return null;
-    let l=Number.isInteger(c.l)?c.l:0;if(l<0||l>=lessons.length)l=0;
-    const out={l,t,q};
-    if(Array.isArray(c.blanks))out.blanks=c.blanks.slice(0,10).map(b=>str(String(b??''),120));
-    if(c.a)out.a=str(String(c.a),300);
-    if(Array.isArray(c.steps))out.steps=c.steps.slice(0,10).map(s=>str(String(s??''),300)).filter(Boolean);
-    if(c.hint)out.hint=str(c.hint,300);
-    for(const k of ['graph','agraph','nl','anl'])if(fig(c[k]))out[k]=fig(c[k]);
-    if(pw(c.pw))out.pw=pw(c.pw);if(pw(c.apw))out.apw=pw(c.apw);
-    return out;
-  }).filter(Boolean);
-  if(!cards.length)return null;
-  return {id,title:str(raw.title,120)||'Review',sub:str(raw.sub,160),lessons,cards,createdAt:num(raw.createdAt)?raw.createdAt:Date.now()};
+// ===== JSON out =====
+function pretty(x){
+  let s=JSON.stringify(x,null,2);
+  for(let i=0;i<4;i++)s=s.replace(/\[\s*([^\[\]\{\}]*?)\s*\]/g,(m,inner)=>'['+inner.split(/,\s*\n\s*/).join(', ')+']');
+  s=s.replace(/\[\s+(\[[^\{\}]*?\])\s+\]/g,(m,inner)=>'['+inner.replace(/\s*\n\s*/g,' ')+']');
+  return s+'\n';
 }
+async function download(r){
+  try{
+    const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;
+    if(dl){await dl.save({filename:r.file,data:pretty(r.data)});edMsg(`Saved ${r.file}. Upload it to the reviews folder on GitHub.`,'ok');return;}
+  }catch(e){edMsg('The download was cancelled or blocked. You can use Copy JSON instead.','warn');return;}
+  try{
+    const blob=new Blob([pretty(r.data)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=r.file;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    edMsg(`Downloaded ${r.file}. If nothing downloaded, use Copy JSON and paste it into the file on GitHub.`,'ok');
+  }catch(e){edMsg('Downloading didn’t work here. Use Copy JSON instead.','warn');}
+}
+const edMsg=(t,k)=>{const s=$('edStatus');s.textContent=t;s.className='status'+(k?' '+k:'');};
 
-// ===== saved reviews (db) =====
-let db=null,canWrite=true;
-function renderSaved(){
-  const ul=$('savedList');ul.replaceChildren();
-  const saved=state.reviews.filter(r=>!BUILTINS.includes(r));
-  if(!db){$('savedNote').textContent='Saving reviews needs you to be signed in to Claude while you view this page.';}
-  if(!saved.length){ul.append(el('li','muted small','No saved reviews yet. The Piecewise & Absolute Value and Unit 4 reviews are built into the page.'));return;}
-  saved.forEach(r=>{
-    const li=el('li');li.append(el('span','',`${r.title} · ${r.cards.length} cards`));
-    const open=el('a','btn sm','Open');open.href='#review-'+r.id;
-    const del=el('button','btn sm danger','Delete');del.type='button';
-    let armed=false;
-    del.addEventListener('click',async()=>{
-      if(!armed){armed=true;del.textContent='Click again to delete';setTimeout(()=>{armed=false;del.textContent='Delete';},4000);return;}
-      try{await db.doc('reviews/'+r.id).delete();}catch(e){setStatus('Could not delete. Only the page owner can delete reviews.','warn');}
-    });
-    li.append(open,del);ul.append(li);
-  });
+// ===== editor =====
+const EXTRA_KEYS=['piecewise','answerPiecewise','graph','answerGraph','numberLine','answerNumberLine'];
+function markEdited(){const r=current();if(!r)return;state.edited.add(r.id);state.order=null;}
+function field(lab,val,onInput,opts={}){
+  const l=el('label','f',lab);
+  const inp=opts.area?el('textarea','field'+(opts.mono?' mono':'')):el('input','field');
+  if(!opts.area)inp.type='text';
+  inp.value=val;if(opts.rows)inp.rows=opts.rows;
+  inp.addEventListener('input',()=>{onInput(inp.value,inp);markEdited();});
+  l.append(inp);return l;
 }
+const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+function renderEditor(){
+  const r=current();if(!r)return;
+  $('edFile').value=r.file;$('edTitle').value=r.data.title||'';$('edSub').value=r.data.subtitle||'';$('edLessons').value=r.lessons.join('\n');$('edLessons').rows=Math.max(3,r.lessons.length+1);
+  const box=$('edCards');box.replaceChildren();
+  r.cards.forEach((c,i)=>box.append(editCard(r,c,i)));
+}
+function editCard(r,c,i){
+  const w=el('div','ed-card');
+  const head=el('div','ed-head');
+  head.append(el('h3','',`Card ${i+1}`));
+  const mk=(lab,fn,cls)=>{const b=el('button','btn sm'+(cls?' '+cls:''),lab);b.type='button';b.addEventListener('click',fn);return b;};
+  head.append(
+    mk('↑',()=>{if(i>0){[r.cards[i-1],r.cards[i]]=[r.cards[i],r.cards[i-1]];markEdited();renderEditor();}}),
+    mk('↓',()=>{if(i<r.cards.length-1){[r.cards[i+1],r.cards[i]]=[r.cards[i],r.cards[i+1]];markEdited();renderEditor();}}),
+    mk('Copy',()=>{r.cards.splice(i+1,0,JSON.parse(JSON.stringify(c)));markEdited();renderEditor();}),
+    mk('Delete',function(){if(this.dataset.armed){r.cards.splice(i,1);markEdited();renderEditor();}else{this.dataset.armed='1';this.textContent='Click again to delete';}},'danger'));
+  w.append(head);
+  const g=el('div','ed-grid');
+  const ls=el('label','f','Lesson');const sel=el('select','field');
+  r.lessons.forEach((n,k)=>{const o=el('option','',`${k+1} · ${n}`);o.value=k+1;sel.append(o);});
+  sel.value=String(c.lesson||1);sel.addEventListener('change',()=>{c.lesson=+sel.value;markEdited();});ls.append(sel);
+  const ts=el('label','f','Type');const tsel=el('select','field');
+  [['vocab','Vocab'],['rule','Rule / key idea'],['example','Example problem']].forEach(([v,n])=>{const o=el('option','',n);o.value=v;tsel.append(o);});
+  tsel.value=TYPE_LABEL[c.type]?c.type:'example';tsel.addEventListener('change',()=>{c.type=tsel.value;markEdited();});ts.append(tsel);
+  g.append(ls,ts);w.append(g);
+  w.append(field('Question (type ___ for each blank)',c.question||'',v=>{c.question=v;},{area:true,rows:2}));
+  w.append(field('Blank answers (one per line, in order)',list(c.blanks).join('\n'),v=>{const b=lines(v);if(b.length)c.blanks=b;else delete c.blanks;},{area:true,rows:Math.max(2,list(c.blanks).length+1)}));
+  w.append(field('Answer',c.answer||'',v=>{if(v.trim())c.answer=v;else delete c.answer;}));
+  w.append(field('Steps (one per line)',list(c.steps).join('\n'),v=>{const s=lines(v);if(s.length)c.steps=s;else delete c.steps;},{area:true,rows:Math.max(3,list(c.steps).length+1)}));
+  w.append(field('Hint or reminder (optional)',c.hint||'',v=>{if(v.trim())c.hint=v;else delete c.hint;}));
+  const ex={};EXTRA_KEYS.forEach(k=>{if(c[k]!=null)ex[k]=c[k];});
+  const det=el('details');const sum=el('summary','',Object.keys(ex).length?`Graphs & piecewise (${Object.keys(ex).join(', ')})`:'Graphs & piecewise (none)');det.append(sum);
+  det.append(el('p','muted small','Advanced. Graph lines are [x1, y1, x2, y2, end1, end2]. Ends: "a" arrow, "c" closed dot, "o" open dot, "" nothing. Points are [x, y, "c" or "o"].'));
+  const err=el('p','ed-err');err.hidden=true;
+  const ta=field('',Object.keys(ex).length?pretty(ex).trim():'{}',(v)=>{
+    try{const o=JSON.parse(v||'{}');if(!o||typeof o!=='object'||Array.isArray(o))throw 0;
+      EXTRA_KEYS.forEach(k=>{delete c[k];});Object.entries(o).forEach(([k,val])=>{if(EXTRA_KEYS.includes(k))c[k]=val;});err.hidden=true;}
+    catch(e){err.textContent='This isn’t valid JSON yet. Check for missing commas, quotes or brackets.';err.hidden=false;}
+  },{area:true,mono:true,rows:6});
+  det.append(ta,err);w.append(det);
+  return w;
+}
+$('edTitle').addEventListener('input',()=>{current().data.title=$('edTitle').value;markEdited();renderTabs();renderHead();});
+$('edSub').addEventListener('input',()=>{current().data.subtitle=$('edSub').value;markEdited();renderHead();});
+$('edLessons').addEventListener('change',()=>{const l=lines($('edLessons').value);current().data.lessons=l.length?l:['Notes'];markEdited();renderEditor();});
+$('edFile').addEventListener('change',()=>{let f=slug($('edFile').value)+'.json';current().file=f;$('edFile').value=f;});
+$('addCard').addEventListener('click',()=>{const r=current();r.cards.push({lesson:1,type:'example',question:'',answer:'',steps:[]});markEdited();renderEditor();
+  const last=$('edCards').lastElementChild;if(last){last.scrollIntoView({behavior:'smooth',block:'center'});const t=last.querySelector('textarea');if(t)t.focus({preventScroll:true});}});
+$('dlBtn').addEventListener('click',()=>download(current()));
+$('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pretty(current().data));edMsg('Copied. On GitHub, open the file, click the pencil, select everything, and paste.','ok');}catch(e){edMsg('Copying didn’t work here. Use Download instead.','warn');}});
+$('doneBtn').addEventListener('click',()=>showReview(current().id));
+
+// ===== files: preview a local file, start new =====
+const fMsg=(t,k)=>{const s=$('fStatus');s.textContent=t;s.className='status'+(k?' '+k:'');};
+$('openFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const r=makeReview(JSON.parse(await f.text()),f.name);r.local=true;
+    state.reviews=state.reviews.filter(x=>x.id!==r.id);state.reviews.push(r);
+    fMsg(`Opened ${f.name} with ${r.cards.length} cards. It shows only on this computer until you upload it to GitHub.`,'ok');
+    showReview(r.id);
+  }catch(err){fMsg(`Couldn’t read ${f.name}: ${err.message||'it isn’t valid JSON'}.`,'warn');}
+  e.target.value='';
+});
+$('newReview').addEventListener('click',()=>{
+  let n=1;while(state.reviews.some(r=>r.id==='new-review-'+n))n++;
+  const r=makeReview({title:'New review',subtitle:'',lessons:['Lesson 1'],cards:[{lesson:1,type:'vocab',question:'A ___ is …',blanks:['word']}]},`new-review-${n}.json`);
+  r.local=true;state.reviews.push(r);state.edited.add(r.id);state.cur=r.id;location.hash='edit';
+});
+
+// ===== load reviews from the reviews folder =====
 (async()=>{
+  let names=[];
   try{
-    const C=window.claude;if(!C||!C.use)return renderSaved();
-    db=await C.use('db');
-    if(!db){renderSaved();return;}
-    db.collection('reviews').onSnapshot(snap=>{
-      const list=[];
-      for(const d of snap.docs){const r=cleanReview(d.data(),d.id);if(r)list.push(r);}
-      list.sort((a,b)=>a.createdAt-b.createdAt);
-      state.reviews=[...BUILTINS,...list];
-      renderSaved();route();
-    },()=>renderSaved());
-  }catch(e){renderSaved();}
-})();
-
-// ===== teacher: build a review from notes =====
-const setStatus=(t,k)=>{const s=$('tStatus');s.textContent=t;s.className='status'+(k?' '+k:'');};
-function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.append(s);});}
-let pdfReady=null;
-function getPdf(){
-  if(!pdfReady)pdfReady=(async()=>{
-    const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-    await loadScript(base+'pdf.worker.min.js'); // runs pdf.js on the page itself (no separate worker)
-    await loadScript(base+'pdf.min.js');
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';
-    return window.pdfjsLib;
-  })();
-  return pdfReady;
-}
-function parsePages(s,n){
-  s=(s||'').trim();if(!s)return [...Array(n).keys()].map(i=>i+1);
-  const set=new Set();
-  for(const part of s.split(',')){const m=part.trim().match(/^(\d+)\s*(?:-|–|to)\s*(\d+)$/);
-    if(m){for(let i=+m[1];i<=+m[2];i++)if(i>=1&&i<=n)set.add(i);}else if(/^\d+$/.test(part.trim())){const i=+part.trim();if(i>=1&&i<=n)set.add(i);}}
-  return [...set].sort((a,b)=>a-b);
-}
-async function pdfToImages(file,pagesStr){
-  const lib=await getPdf();
-  const doc=await lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
-  const pages=parsePages(pagesStr,doc.numPages);
-  const out=[];
-  for(const p of pages){
-    setStatus(`Reading page ${p} of ${file.name}…`);
-    const page=await doc.getPage(p);const vp1=page.getViewport({scale:1});const vp=page.getViewport({scale:Math.min(2,1500/vp1.width)});
-    const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
-    const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
-    await page.render({canvasContext:ctx,viewport:vp}).promise;
-    out.push(await new Promise(r=>cv.toBlob(r,'image/jpeg',.85)));
-  }
-  return out;
-}
-function buildPrompt(title,text,types,imgCount){
-  const want=[types.vocab&&'vocab',types.rule&&'rule',types.example&&'example'].filter(Boolean).join(', ');
-  return `You turn a teacher's class notes into review cards that the teacher goes over with students on a projector.
-${imgCount?`The ${imgCount} attached image(s) are pages of the notes, in order. Some pages may be an answer key: use its answers exactly.`:''}
-${text?`Notes text from the teacher:\n"""\n${text.slice(0,20000)}\n"""`:''}
-${title?`The teacher's title for this review: ${title}`:''}
-
-Make cards only of these types: ${want}.
-- vocab: a definition or term as a fill-in sentence.
-- rule: a key idea, rule, property or summary as a fill-in sentence or short question.
-- example: one problem from the notes (each part of a multi-part example is its own card), with the final answer and short steps to solve.
-Cover every vocabulary term, rule and example problem in the notes, in the order they appear. Skip name, date and period lines. One idea per card. Use the notes' own wording and numbers.
-If no answer key is given, solve each problem yourself and check it carefully.
-
-Return JSON only, no markdown fences:
-{"title": string, "sub": string (short subtitle like "Algebra 1 · Unit 5 notes"), "lessons": [string, ...] (one name per lesson or section in the notes), "cards": [card, ...]}
-card fields:
-- "l": index into lessons
-- "t": "vocab" | "rule" | "example"
-- "q": the question or fill-in text. Write each blank as ___ (three underscores).
-- "blanks": answers for the ___ blanks, in order (required when q has blanks)
-- "a": final answer for an example (short)
-- "steps": array of 1–5 short steps to solve (for examples; optional for rules)
-- "hint": optional one-line reminder from the notes
-- "pw" / "apw": optional piecewise function shown in the question / answer: {"lhs":"f(x)","rows":[["x + 3","x < 1"],["2x − 1","x ≥ 1"]]}
-- "graph" / "agraph": optional coordinate graph in the question / answer, when the notes show or ask for one: {"xmin":-6,"xmax":6,"ymin":-6,"ymax":6,"segs":[[x1,y1,x2,y2,end1,end2]],"pts":[[x,y,"c" or "o"]]}. Each seg is a straight line piece; ends are "a" arrow, "c" closed dot, "o" open dot, "" none. Draw curves as several short segs. Keep the window within 20 units each way.
-- "nl" / "anl": optional number line: {"min":-6,"max":6,"segs":[[from,to,end1,end2]],"pts":[[x,"c" or "o"]]} with the same end codes.
-Write math in plain Unicode (−, ≤, ≥, ≠, ½, x², √, |x|, ⌊x⌋, π). No LaTeX, no markdown.`;
-}
-async function build(){
-  const files=[...$('tFile').files];const text=$('tText').value.trim();
-  const types={vocab:$('kVocab').checked,rule:$('kRule').checked,example:$('kEx').checked};
-  if(!files.length&&!text){setStatus('Choose a notes file or paste some notes first.','warn');return;}
-  if(!types.vocab&&!types.rule&&!types.example){setStatus('Pick at least one card type.','warn');return;}
-  const btn=$('buildBtn');btn.disabled=true;
-  try{
-    const sample=window.claude&&await window.claude.use('sample');
-    if(!sample){setStatus('Building reviews needs you to be signed in to Claude while you view this page.','warn');return;}
-    let imgs=[];
-    if(files.length){
-      const lim=await sample.limits().catch(()=>({}));
-      if(!lim.images){setStatus('Reading pictures of pages isn’t available here. Paste the notes as text instead.','warn');return;}
-      for(const f of files){
-        if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))imgs.push(...await pdfToImages(f,$('tPages').value));
-        else imgs.push(f);
-      }
-      if(imgs.length>20){setStatus(`That’s ${imgs.length} pages. Please choose 20 pages or fewer with “Pages to use”.`,'warn');return;}
-    }
-    setStatus(`Claude is reading ${imgs.length?imgs.length+' page'+(imgs.length===1?'':'s'):'your notes'} and writing cards. This can take a minute or two…`);
-    const val=await sample.json(buildPrompt($('tTitle').value.trim(),text,types,imgs.length),{images:imgs,modelTier:'complex'});
-    const r=cleanReview(val,'r'+Date.now().toString(36));
-    if(!r){setStatus('Claude didn’t return any cards. Try again, or try fewer pages.','warn');return;}
-    if($('tTitle').value.trim())r.title=$('tTitle').value.trim().slice(0,120);
-    state.preview=r;
-    setStatus(`Made ${r.cards.length} cards. Check them in the preview above, then save.`,'ok');
-    location.hash='review-'+r.id;route();window.scrollTo({top:0,behavior:'smooth'});
+    const res=await fetch('reviews/index.json',{cache:'no-cache'});if(!res.ok)throw new Error(res.status);
+    const idx=await res.json();names=Array.isArray(idx)?idx:Array.isArray(idx.reviews)?idx.reviews:[];
   }catch(e){
-    const code=e&&e.code;
-    setStatus(code==='not_granted'?'Claude wasn’t given permission to read the notes.':code==='rate_limited'?'Claude is busy right now. Wait a minute and try again.':'Something went wrong reading the notes. Try again, or try fewer pages.','warn');
-  }finally{btn.disabled=false;}
-}
-$('buildBtn').addEventListener('click',build);
-async function savePreview(){
-  const r=state.preview;if(!r)return;
-  if(!db){alertBar('Saving needs you to be signed in to Claude while you view this page.');return;}
-  try{
-    const {id,...data}=r;data.createdAt=Date.now();
-    await db.doc('reviews/'+id).set(data);
-    state.preview=null;
-    state.reviews=state.reviews.filter(x=>x.id!==id).concat([{...r,createdAt:data.createdAt}]);
-    location.hash='review-'+id;route();
-  }catch(e){alertBar('Could not save. Only the page owner can save reviews.');}
-}
-function alertBar(msg){const pb=$('previewBar').querySelector('.previewbar p');if(pb)pb.textContent=msg;}
-
-// Teacher tools only work where Claude runs the page (claude.ai); hide them elsewhere, e.g. GitHub Pages
-const onClaude=()=>!!(window.claude&&window.claude.use);
-if(!onClaude())$('footLink').parentElement.hidden=true;
-route();renderSaved();
+    $('title').textContent='Math Review';
+    $('notice').replaceChildren(Object.assign(el('div','note'),{textContent:'Couldn’t find reviews/index.json. Make sure the reviews folder is next to index.html on GitHub. (Opening index.html straight from your computer won’t load it; use “Open a .json file to preview” below.)'}));
+    state.loaded=true;route();return;
+  }
+  const loaded=await Promise.all(names.map(async n=>{
+    try{const res=await fetch('reviews/'+encodeURI(n),{cache:'no-cache'});if(!res.ok)throw new Error('not found');return makeReview(await res.json(),n);}
+    catch(e){return {err:n};}
+  }));
+  const bad=loaded.filter(x=>x&&x.err).map(x=>x.err);
+  state.reviews=loaded.filter(x=>x&&!x.err);state.loaded=true;
+  route();
+  if(bad.length)$('notice').append(Object.assign(el('div','note'),{textContent:`Couldn’t load: ${bad.join(', ')}. Check the file name in reviews/index.json, and that the file is valid JSON.`}));
+})();
+route();
 }
 </script>
 </body>
