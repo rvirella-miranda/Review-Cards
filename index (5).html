@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Review</title>
+<meta name="claude:search" content="A class review page of flip-style cards for vocabulary, rules and example problems, loaded from JSON files. Each card shows a question or fill-in-the-blank, and clicking it reveals the answer or steps, with graphs and number lines. Notebook look with taped sticky notes on graph paper, plus an editor for changing cards and downloading the JSON.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Lora:ital,wght@1,500;1,600&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F7F1EA;--ink:#3D3648;--muted:#766C80;--panel:#FFFCF8;--line:#DDD3DB;--olive:#6E7C58;--hfill:#B4C29C;--hstroke:#6E7C58;
+  --pick:#5A7FA6;--ok:#5F7D4F;--warn:#A8505E;--ans:#B23A3A;--q:#2F5376;
+  --ol:#5B5168;--sh:#CFC2DD;--gl:rgba(118,142,178,.16);--gl2:rgba(118,142,178,.07);--gridc:#E6DED6;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#221E28;--ink:#EEE7F3;--muted:#B6ACC0;--panel:#2C2834;--line:#463F51;--olive:#BCCAA0;--hfill:#C9D5B3;--hstroke:#5C6948;
+  --pick:#9DBADB;--ok:#A9C79A;--warn:#E89CA8;--ans:#F09A8E;--q:#A9C6E6;--ol:#8D82A0;--sh:#15121A;--gl:rgba(170,180,210,.09);--gl2:rgba(170,180,210,.04);--gridc:#3A3444;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#221E28;--ink:#EEE7F3;--muted:#B6ACC0;--panel:#2C2834;--line:#463F51;--olive:#BCCAA0;--hfill:#C9D5B3;--hstroke:#5C6948;
+  --pick:#9DBADB;--ok:#A9C79A;--warn:#E89CA8;--ans:#F09A8E;--q:#A9C6E6;--ol:#8D82A0;--sh:#15121A;--gl:rgba(170,180,210,.09);--gl2:rgba(170,180,210,.04);--gridc:#3A3444;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background-color:var(--paper);overflow-x:clip;
+  background-image:linear-gradient(var(--gl) 1px,transparent 1px),linear-gradient(90deg,var(--gl) 1px,transparent 1px),linear-gradient(var(--gl2) 1px,transparent 1px),linear-gradient(90deg,var(--gl2) 1px,transparent 1px);
+  background-size:112px 112px,112px 112px,28px 28px,28px 28px}
+.wrap{max-width:980px;margin:0 auto;padding:22px 18px 56px}
+[hidden]{display:none !important}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--pick);outline-offset:3px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.kicker{margin:0 0 4px;font-size:13px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--ok)}
+h1{margin:0;font-family:"Luckiest Guy","Poppins",system-ui,sans-serif;font-weight:400;font-size:clamp(32px,6.5vw,48px);line-height:1.02;letter-spacing:.01em;
+  color:var(--hfill);-webkit-text-stroke:2.8px var(--hstroke);paint-order:stroke fill;text-shadow:0 2px 0 color-mix(in srgb,var(--hstroke) 25%,transparent)}
+.sub{margin:8px 0 0;font-family:"Lora",Georgia,serif;font-style:italic;font-weight:500;font-size:18px;color:var(--ink);opacity:.86}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--panel);border:2px solid var(--ol);border-radius:999px;padding:3px;box-shadow:3px 3px 0 var(--sh)}
+.seg button{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:38px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+/* review tabs as taped sticky notes */
+.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px 14px;margin-top:22px;padding-top:6px}
+.tab{--bg:#E0E5D2;--fg:#56653F;--bd:#BCC6A4;--tape:rgba(201,140,149,.75);position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:68px;padding:12px 14px 10px;
+  border-radius:14px;border:2px solid var(--ol);color:var(--fg);text-decoration:none;font-weight:700;font-size:14px;line-height:1.2;cursor:pointer;font-family:inherit;text-align:left;
+  background:radial-gradient(ellipse at 28% 22%,rgba(255,255,255,.5),transparent 58%),var(--bg);box-shadow:4px 4px 0 color-mix(in srgb,var(--bd) 80%,var(--ol) 20%);transition:transform .12s ease}
+.tab small{font-weight:500;font-size:12px;opacity:.85}
+.tab::before{content:"";position:absolute;top:-8px;left:50%;width:44px;height:14px;margin-left:-22px;background:repeating-linear-gradient(90deg,var(--tape) 0 6px,color-mix(in srgb,var(--tape) 55%,#fff) 6px 12px);opacity:.9}
+.tab:nth-child(odd){transform:rotate(-1.2deg)}.tab:nth-child(even){transform:rotate(1deg)}
+.tab:hover{transform:rotate(0) translateY(-2px)}
+.tab[aria-current="true"]{transform:rotate(0) translateY(-3px);box-shadow:6px 6px 0 color-mix(in srgb,var(--fg) 45%,transparent);border-width:3px}
+.tab.c1{--bg:#E0E5D2;--fg:#56653F;--bd:#BCC6A4;--tape:rgba(201,140,149,.75)}
+.tab.c2{--bg:#E4DAEA;--fg:#6B5578;--bd:#C4B2D0;--tape:rgba(215,182,106,.8)}
+.tab.c3{--bg:#DCE6F0;--fg:#44678A;--bd:#B0C8DC;--tape:rgba(147,168,127,.8)}
+.tab.c4{--bg:#F0E7CC;--fg:#776330;--bd:#D8C894;--tape:rgba(167,146,192,.8)}
+.tab.c5{--bg:#EEDCDC;--fg:#8A5560;--bd:#D6B4B6;--tape:rgba(110,165,205,.7)}
+.tab.preview{border-style:dashed}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tab{background:radial-gradient(ellipse at 28% 22%,rgba(255,255,255,.07),transparent 58%),var(--bg)}
+  :root:not([data-theme="light"]) .tab.c1{--bg:#343A2A;--fg:#D6DFC0;--bd:#58623F}:root:not([data-theme="light"]) .tab.c2{--bg:#3A3244;--fg:#DCCDE8;--bd:#5E4F6E}
+  :root:not([data-theme="light"]) .tab.c3{--bg:#2A3847;--fg:#CCDCEC;--bd:#486480}:root:not([data-theme="light"]) .tab.c4{--bg:#423C26;--fg:#EEE0B2;--bd:#6C6136}
+  :root:not([data-theme="light"]) .tab.c5{--bg:#443236;--fg:#EDD0D3;--bd:#74545A}}
+:root[data-theme="dark"] .tab{background:radial-gradient(ellipse at 28% 22%,rgba(255,255,255,.07),transparent 58%),var(--bg)}
+:root[data-theme="dark"] .tab.c1{--bg:#343A2A;--fg:#D6DFC0;--bd:#58623F}:root[data-theme="dark"] .tab.c2{--bg:#3A3244;--fg:#DCCDE8;--bd:#5E4F6E}
+:root[data-theme="dark"] .tab.c3{--bg:#2A3847;--fg:#CCDCEC;--bd:#486480}:root[data-theme="dark"] .tab.c4{--bg:#423C26;--fg:#EEE0B2;--bd:#6C6136}
+:root[data-theme="dark"] .tab.c5{--bg:#443236;--fg:#EDD0D3;--bd:#74545A}
+/* filters */
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:26px}
+.filters{display:flex;flex-wrap:wrap;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font:inherit;font-size:14px;font-weight:600;padding:7px 14px;min-height:38px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--ol);background:var(--ink);color:var(--paper)}
+.btn{font:inherit;font-size:15px;font-weight:600;padding:10px 20px;min-height:44px;border-radius:999px;cursor:pointer;border:2px solid var(--ol);background:var(--panel);color:var(--ink);box-shadow:0 3px 0 var(--sh)}
+.btn.primary{border-color:var(--ink);background:var(--ink);color:var(--paper);box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 45%,transparent)}
+.btn.danger{color:var(--warn);border-color:var(--warn)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sm{font-size:13px;padding:6px 14px;min-height:36px}
+/* cards */
+.card{position:relative;background:var(--panel);border:2px solid var(--ol);border-radius:16px;box-shadow:6px 6px 0 var(--sh);padding:26px 26px 22px;cursor:pointer}
+.card::before{content:"";position:absolute;top:-11px;left:50%;width:96px;height:22px;margin-left:-48px;transform:rotate(-2deg);
+  background:repeating-linear-gradient(90deg,var(--tp,rgba(147,168,127,.75)) 0 8px,color-mix(in srgb,var(--tp,rgba(147,168,127,.75)) 45%,#fff) 8px 16px)}
+.card.t-vocab{--tp:rgba(167,146,192,.78)}.card.t-rule{--tp:rgba(110,165,205,.72)}.card.t-example{--tp:rgba(147,168,127,.78)}
+.chead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:14px}
+.badge{font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;border:2px solid}
+.badge.vocab{color:#6B5578;background:#E4DAEA;border-color:#C4B2D0}
+.badge.rule{color:#44678A;background:#DCE6F0;border-color:#B0C8DC}
+.badge.example{color:#56653F;background:#E0E5D2;border-color:#BCC6A4}
+.lesson{font-size:13px;font-weight:600;color:var(--muted)}
+.cnum{margin-left:auto;font-size:13px;font-weight:600;color:var(--muted)}
+.qtext{margin:0;font-size:clamp(19px,3.2vw,26px);font-weight:500;line-height:1.6}
+.deck .qtext{font-size:clamp(20px,3.6vw,30px)}
+.blank{display:inline-block;min-width:3.2em;padding:0 .3em;border-bottom:2.5px solid var(--ink);text-align:center;line-height:1.25}
+.blank.on{color:var(--ans);font-weight:700;border-color:var(--ans);animation:pop .35s ease}
+@keyframes pop{0%{transform:translateY(4px);opacity:0}100%{transform:none;opacity:1}}
+.pw{display:inline-flex;align-items:center;gap:8px;margin:14px 0 2px;font-size:clamp(19px,3vw,25px);font-weight:500}
+.pw .brace{display:block;width:16px;align-self:stretch}
+.pw .brace path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pw table{border-collapse:collapse}.pw td{padding:3px 12px 3px 2px;white-space:nowrap}.pw td+td{color:var(--muted);padding-left:16px}
+.ansbox .pw{color:var(--ans)}.ansbox .pw td+td{color:var(--ans);opacity:.85}
+.fig{display:block;width:100%;max-width:300px;height:auto;margin:14px 0 4px}
+.fig.nl{max-width:560px}
+.fig .gridl{stroke:var(--gridc);stroke-width:1}
+.fig .axis{stroke:var(--ink);stroke-width:1.6}
+.fig .tick{font:500 11px "Poppins",system-ui,sans-serif;fill:var(--muted)}
+.fig .q{stroke:var(--q);fill:var(--q)}.fig .a{stroke:var(--ans);fill:var(--ans)}
+.fig .seg{stroke-width:3;stroke-linecap:round;fill:none}
+.fig .dot-o{fill:var(--panel);stroke-width:2.5}
+.figs{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:flex-start}
+.ansbox{margin-top:18px;padding-top:16px;border-top:2px dashed var(--line);animation:pop .35s ease}
+.alabel{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+.afinal{margin:4px 0 0;font-size:clamp(20px,3.4vw,28px);font-weight:700;color:var(--ans);line-height:1.4}
+.steps{margin:12px 0 0;padding-left:1.5em;font-size:clamp(16px,2.4vw,20px);line-height:1.6}
+.steps li{margin:4px 0}
+.steps li::marker{font-weight:700;color:var(--muted)}
+.hint{margin:16px 0 0;font-family:"Lora",Georgia,serif;font-style:italic;font-weight:500;font-size:15px;color:var(--muted)}
+/* deck */
+.deck{margin-top:30px}
+.deck .card{min-height:340px;padding:32px 32px 26px}
+.nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-top:22px}
+.prog{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:18px}
+.prog>span{display:block;height:100%;background:var(--olive);border-radius:999px;transition:width .3s}
+.keys{text-align:center;margin:12px 0 0;color:var(--muted);font-size:13px}
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:30px 22px;margin-top:34px;align-items:start}
+.grid .card{padding:24px 20px 18px}
+.grid .qtext{font-size:18px}
+.grid .pw{font-size:18px}
+.grid .afinal{font-size:19px}
+.grid .steps{font-size:15px}
+.grid .card:nth-child(3n+1){transform:rotate(-.5deg)}.grid .card:nth-child(3n+2){transform:rotate(.4deg)}
+.empty{text-align:center;color:var(--muted);margin-top:40px}
+/* teacher */
+.panel{position:relative;background:var(--panel);border:2px solid var(--ol);border-radius:16px;box-shadow:6px 6px 0 var(--sh);padding:26px 22px 22px;margin-top:34px}
+.panel::before{content:"";position:absolute;top:-11px;left:50%;width:96px;height:22px;margin-left:-48px;transform:rotate(2deg);background:repeating-linear-gradient(90deg,rgba(201,140,149,.75) 0 8px,rgba(232,196,201,.75) 8px 16px)}
+.panel h2{margin:0 0 6px;font-family:"Luckiest Guy","Poppins",system-ui,sans-serif;font-weight:400;font-size:28px;letter-spacing:.01em;color:var(--hfill);-webkit-text-stroke:2px var(--hstroke);paint-order:stroke fill}
+.muted{color:var(--muted);line-height:1.55}
+.small{font-size:14px}
+label.f{display:block;margin-top:16px;font-weight:600;font-size:15px}
+.field{display:block;width:100%;font:inherit;font-size:16px;padding:10px 12px;margin-top:6px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}
+textarea.field{resize:vertical;line-height:1.5;min-height:90px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
+.checks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px}
+.checks label{display:flex;align-items:center;gap:8px;font-size:15px}
+.checks input{width:18px;height:18px;accent-color:var(--olive)}
+.status{min-height:24px;margin:14px 0 0;font-weight:600}
+.status.warn{color:var(--warn)}.status.ok{color:var(--ok)}
+.saved{list-style:none;margin:12px 0 0;padding:0}
+.saved li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.saved li span{flex:1}
+.previewbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px;padding:12px 16px;border:2px dashed var(--ans);border-radius:14px;background:var(--panel)}
+.previewbar p{margin:0;flex:1;min-width:200px;font-weight:600}
+.foot{display:flex;justify-content:center;gap:8px;margin-top:44px;padding-top:14px;border-top:1px dashed var(--line)}
+.footlink{color:var(--muted);font-size:13px;font-weight:600;text-decoration:none;padding:6px 10px;border-radius:8px}
+.footlink:hover{color:var(--ink);background:var(--panel)}
+@media (max-width:560px){.deck .card{padding:28px 18px 20px;min-height:300px}.card{padding:24px 18px 18px}.cnum{margin-left:0;width:100%}}
+@media (prefers-reduced-motion: reduce){.blank.on,.ansbox{animation:none}.tab,.grid .card{transform:none !important}}
+
+/* editor */
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.ed-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.ed-card{position:relative;background:var(--panel);border:2px solid var(--ol);border-radius:14px;box-shadow:4px 4px 0 var(--sh);padding:16px 16px 12px;margin-top:22px}
+.ed-card h3{margin:0;font-size:15px;font-weight:700;flex:1}
+.ed-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ed-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 12px}
+.ed-card label.f{margin-top:10px;font-size:14px}
+.ed-card .field{font-size:16px;padding:8px 10px}
+.ed-card textarea.field{min-height:64px}
+.ed-card details{margin-top:12px;font-size:14px}
+.ed-card summary{cursor:pointer;font-weight:600;color:var(--muted)}
+.ed-err{color:var(--warn);font-size:13px;font-weight:600;margin:4px 0 0}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px !important}
+.note{margin-top:18px;padding:12px 16px;border:2px dashed var(--ans);border-radius:14px;background:var(--panel);font-weight:600}
+.note .btn{margin:8px 8px 0 0}
+.howto{margin:10px 0 0;padding-left:1.3em;line-height:1.7}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--paper);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div>
+      <p class="kicker">Math Review</p>
+      <h1 id="title">Loading…</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="seg" role="group" aria-label="View" id="viewSeg">
+      <button type="button" data-view="deck" aria-pressed="true">One at a time</button>
+      <button type="button" data-view="grid" aria-pressed="false">All cards</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Reviews"></nav>
+  <div id="notice"></div>
+
+  <div id="reviewView">
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Card type" id="typeSeg">
+        <button type="button" data-type="all" aria-pressed="true">All</button>
+        <button type="button" data-type="vocab" aria-pressed="false">Vocab</button>
+        <button type="button" data-type="rule" aria-pressed="false">Rules</button>
+        <button type="button" data-type="example" aria-pressed="false">Examples</button>
+      </div>
+      <div class="filters">
+        <button type="button" class="btn sm" id="shuffleBtn">Shuffle</button>
+        <button type="button" class="btn sm" id="revealAll" hidden>Show all answers</button>
+      </div>
+    </div>
+    <div class="chips" id="lessonChips" role="group" aria-label="Lesson"></div>
+    <section id="deck" class="deck">
+      <div id="deckCard"></div>
+      <div class="prog"><span id="progBar"></span></div>
+      <div class="nav">
+        <button type="button" class="btn" id="prevBtn">← Back</button>
+        <button type="button" class="btn primary" id="flipBtn">Show answer</button>
+        <button type="button" class="btn" id="nextBtn">Next →</button>
+      </div>
+      <p class="keys">Click the card or press Space to show the answer. Arrow keys move between cards.</p>
+    </section>
+    <section id="grid" class="grid" hidden></section>
+    <p class="empty" id="empty" hidden>No cards match these filters.</p>
+  </div>
+
+  <section id="editView" hidden>
+    <div class="panel">
+      <h2>Edit this review</h2>
+      <p class="muted">Changes show up on this page right away, but only on this computer. To keep them, download the file and upload it to the <code>reviews</code> folder on GitHub in place of the old one, with the same name.</p>
+      <div class="ed-top">
+        <button type="button" class="btn primary" id="dlBtn">Download .json</button>
+        <button type="button" class="btn" id="copyBtn">Copy JSON</button>
+        <button type="button" class="btn" id="doneBtn">Done editing</button>
+      </div>
+      <p class="status" id="edStatus" aria-live="polite"></p>
+      <div class="row2">
+        <label class="f">File name<input class="field" id="edFile" type="text"></label>
+        <label class="f">Title<input class="field" id="edTitle" type="text"></label>
+      </div>
+      <label class="f">Subtitle<input class="field" id="edSub" type="text"></label>
+      <label class="f">Lessons (one per line, in order)<textarea class="field" id="edLessons"></textarea></label>
+    </div>
+    <div id="edCards"></div>
+    <div class="nav" style="justify-content:flex-start"><button type="button" class="btn" id="addCard">+ Add a card at the end</button></div>
+  </section>
+
+  <section id="filesView" hidden>
+    <div class="panel">
+      <h2>Review files</h2>
+      <p class="muted">Each review is one <code>.json</code> file in the <code>reviews</code> folder. The file <code>reviews/index.json</code> lists which ones show up as tabs, in order.</p>
+      <p style="margin:14px 0 0;font-weight:700">To add a new review on GitHub</p>
+      <ol class="howto">
+        <li>Upload the new <code>.json</code> file into the <code>reviews</code> folder.</li>
+        <li>Open <code>reviews/index.json</code>, click the pencil, and add the file name to the list, with quotes and a comma: <code>"unit-5.json"</code></li>
+        <li>Commit. The site updates in a minute or two.</li>
+      </ol>
+      <div class="ed-top">
+        <label class="btn" style="display:inline-flex;align-items:center">Open a .json file to preview<input id="openFile" type="file" accept=".json,application/json" hidden></label>
+        <button type="button" class="btn" id="newReview">Start a new review from scratch</button>
+      </div>
+      <p class="status" id="fStatus" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <a class="footlink" id="editLink" href="#edit">Edit this review</a>
+    <a class="footlink" href="#files">Review files</a>
+  </footer>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const TYPE_LABEL={vocab:'Vocabulary',rule:'Key idea',example:'Example'};
+const num=v=>typeof v==='number'&&isFinite(v);
+const slug=s=>String(s||'review').toLowerCase().replace(/\.json$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'review';
+
+// ===== figures =====
+function graphSVG(g,cls){
+  const xmin=num(g.xmin)?g.xmin:-6,xmax=num(g.xmax)?g.xmax:6,ymin=num(g.ymin)?g.ymin:-6,ymax=num(g.ymax)?g.ymax:6;
+  if(xmax<=xmin||ymax<=ymin||xmax-xmin>40||ymax-ymin>40)return null;
+  const S=22,pad=18,W=(xmax-xmin)*S+pad*2,H=(ymax-ymin)*S+pad*2;
+  const X=x=>pad+(x-xmin)*S,Y=y=>pad+(ymax-y)*S;
+  let o='';
+  for(let x=Math.ceil(xmin);x<=xmax;x++)o+=`<line class="gridl" x1="${X(x)}" y1="${pad}" x2="${X(x)}" y2="${H-pad}"/>`;
+  for(let y=Math.ceil(ymin);y<=ymax;y++)o+=`<line class="gridl" x1="${pad}" y1="${Y(y)}" x2="${W-pad}" y2="${Y(y)}"/>`;
+  if(ymin<=0&&ymax>=0)o+=`<line class="axis" x1="${pad-6}" y1="${Y(0)}" x2="${W-pad+6}" y2="${Y(0)}"/>`;
+  if(xmin<=0&&xmax>=0)o+=`<line class="axis" x1="${X(0)}" y1="${pad-6}" x2="${X(0)}" y2="${H-pad+6}"/>`;
+  const step=(xmax-xmin)>14?4:2;
+  for(let x=Math.ceil(xmin/step)*step;x<=xmax;x+=step)if(x)o+=`<text class="tick" x="${X(x)}" y="${Y(Math.max(ymin,Math.min(ymax,0)))+15}" text-anchor="middle">${x<0?'−'+(-x):x}</text>`;
+  for(let y=Math.ceil(ymin/step)*step;y<=ymax;y+=step)if(y)o+=`<text class="tick" x="${X(Math.max(xmin,Math.min(xmax,0)))-6}" y="${Y(y)+4}" text-anchor="end">${y<0?'−'+(-y):y}</text>`;
+  const dots=[];
+  for(const s of (Array.isArray(g.segs)?g.segs:[])){
+    if(!Array.isArray(s)||![0,1,2,3].every(i=>num(s[i])))continue;
+    const [x1,y1,x2,y2,e1,e2]=s;
+    o+=`<line class="seg ${cls}" x1="${X(x1)}" y1="${Y(y1)}" x2="${X(x2)}" y2="${Y(y2)}"/>`;
+    const ang=Math.atan2(Y(y2)-Y(y1),X(x2)-X(x1));
+    [[x1,y1,e1,ang+Math.PI],[x2,y2,e2,ang]].forEach(([x,y,e,a])=>{
+      if(e==='a'){const px=X(x),py=Y(y),L=11,w=.45;o+=`<path class="${cls}" stroke-width="0" d="M${px+Math.cos(a)*3},${py+Math.sin(a)*3} L${px-Math.cos(a-w)*L},${py-Math.sin(a-w)*L} L${px-Math.cos(a+w)*L},${py-Math.sin(a+w)*L}Z"/>`;}
+      else if(e==='c'||e==='o')dots.push([x,y,e]);
+    });
+  }
+  for(const p of (Array.isArray(g.pts)?g.pts:[]))if(Array.isArray(p)&&num(p[0])&&num(p[1]))dots.push([p[0],p[1],p[2]==='o'?'o':'c']);
+  for(const [x,y,e] of dots)o+=`<circle class="${cls}${e==='o'?' dot-o':''}" cx="${X(x)}" cy="${Y(y)}" r="5.5"/>`;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('class','fig');svg.setAttribute('role','img');svg.setAttribute('aria-label','Graph');
+  svg.innerHTML=o;return svg;
+}
+function nlSVG(n,cls){
+  const min=num(n.min)?Math.round(n.min):-6,max=num(n.max)?Math.round(n.max):6;
+  if(max<=min||max-min>40)return null;
+  const W=560,pad=26,Y=30,X=x=>pad+(x-min)*(W-pad*2)/(max-min);
+  let o=`<line class="axis" x1="6" y1="${Y}" x2="${W-6}" y2="${Y}"/><path d="M2,${Y} L12,${Y-6} L12,${Y+6}Z M${W-2},${Y} L${W-12},${Y-6} L${W-12},${Y+6}Z" style="fill:var(--ink)"/>`;
+  for(let x=min;x<=max;x++)o+=`<line class="axis" x1="${X(x)}" y1="${Y-6}" x2="${X(x)}" y2="${Y+6}"/><text class="tick" x="${X(x)}" y="${Y+24}" text-anchor="middle">${x<0?'−'+(-x):x}</text>`;
+  const dots=[];
+  for(const s of (Array.isArray(n.segs)?n.segs:[])){
+    if(!Array.isArray(s)||!num(s[0])||!num(s[1]))continue;
+    const [a,b,e1,e2]=s;const xa=e1==='a'?6:X(a),xb=e2==='a'?W-6:X(b);
+    o+=`<line class="seg ${cls}" stroke-width="5" x1="${xa}" y1="${Y}" x2="${xb}" y2="${Y}"/>`;
+    if(e1==='a')o+=`<path class="${cls}" stroke-width="0" d="M0,${Y} L14,${Y-8} L14,${Y+8}Z"/>`;else if(e1==='c'||e1==='o')dots.push([a,e1]);
+    if(e2==='a')o+=`<path class="${cls}" stroke-width="0" d="M${W},${Y} L${W-14},${Y-8} L${W-14},${Y+8}Z"/>`;else if(e2==='c'||e2==='o')dots.push([b,e2]);
+  }
+  for(const p of (Array.isArray(n.pts)?n.pts:[]))if(Array.isArray(p)&&num(p[0]))dots.push([p[0],p[1]==='o'?'o':'c']);
+  for(const [x,e] of dots)o+=`<circle class="${cls}${e==='o'?' dot-o':''}" stroke-width="2.5" cx="${X(x)}" cy="${Y}" r="7"/>`;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox',`0 0 ${W} 64`);svg.setAttribute('class','fig nl');svg.setAttribute('role','img');svg.setAttribute('aria-label','Number line');
+  svg.innerHTML=o;return svg;
+}
+function pwEl(p){
+  if(!p||!Array.isArray(p.rows)||!p.rows.length)return null;
+  const w=el('div','pw');w.append(el('span','',(p.lhs||'f(x)')+' ='));
+  const br=document.createElementNS('http://www.w3.org/2000/svg','svg');br.setAttribute('class','brace');br.setAttribute('viewBox','0 0 16 100');br.setAttribute('preserveAspectRatio','none');
+  br.innerHTML='<path d="M13,2 C6,2 7,8 7,20 L7,40 C7,47 5,50 2,50 C5,50 7,53 7,60 L7,80 C7,92 6,98 13,98" vector-effect="non-scaling-stroke"/>';
+  const t=el('table');
+  for(const r of p.rows){if(!Array.isArray(r))continue;const tr=el('tr');tr.append(el('td','',String(r[0]??'')),el('td','',String(r[1]??'')));t.append(tr);}
+  w.append(br,t);return w;
+}
+function figs(c,ans){
+  const out=[],cls=ans?'a':'q';
+  const p=ans?c.answerPiecewise:c.piecewise,g=ans?c.answerGraph:c.graph,n=ans?c.answerNumberLine:c.numberLine;
+  if(p&&typeof p==='object'){const e=pwEl(p);if(e)out.push(e);}
+  const f=el('div','figs');
+  if(g&&typeof g==='object'){const s=graphSVG(g,cls);if(s)f.append(s);}
+  if(n&&typeof n==='object'){const s=nlSVG(n,cls);if(s)f.append(s);}
+  if(f.childNodes.length)out.push(f);
+  return out;
+}
+const list=v=>Array.isArray(v)?v.filter(x=>x!=null&&String(x).trim()!=='').map(String):[];
+
+// ===== card =====
+function cardEl(c,review,info){
+  const type=TYPE_LABEL[c.type]?c.type:'example';
+  const card=el('article','card t-'+type);
+  const head=el('div','chead');
+  head.append(el('span','badge '+type,TYPE_LABEL[type]));
+  const ln=review.lessons[(c.lesson|0)-1];if(ln)head.append(el('span','lesson',ln));
+  if(info)head.append(el('span','cnum',info));
+  card.append(head);
+  const q=el('p','qtext');
+  const parts=String(c.question||'').split('___');const blanks=[];const ans=list(c.blanks);
+  parts.forEach((s,i)=>{q.append(document.createTextNode(s));if(i<parts.length-1){const b=el('span','blank');b.textContent=' ';blanks.push(b);q.append(b);}});
+  card.append(q,...figs(c,false));
+  const box=el('div','ansbox');
+  const steps=list(c.steps);
+  const hasA=c.answer||c.answerPiecewise||c.answerGraph||c.answerNumberLine||steps.length;
+  if(hasA){
+    box.append(el('p','alabel',steps.length?'ANSWER & STEPS':'ANSWER'));
+    if(c.answer)box.append(el('p','afinal',String(c.answer)));
+    box.append(...figs(c,true));
+    if(steps.length){const ol=el('ol','steps');steps.forEach(s=>ol.append(el('li','',s)));box.append(ol);}
+  }
+  if(c.hint)box.append(el('p','hint',String(c.hint)));
+  card.append(box);
+  let open=false;
+  const set=v=>{open=v;
+    blanks.forEach((b,i)=>{b.textContent=v?(ans[i]??'?'):' ';b.classList.toggle('on',v);});
+    box.hidden=!v||!box.childNodes.length;card.setAttribute('aria-expanded',String(v));if(card.onflip)card.onflip(v);};
+  card.tabIndex=0;card.setAttribute('role','button');
+  card.addEventListener('click',()=>set(!open));
+  card.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===card){e.preventDefault();e.stopPropagation();set(!open);}});
+  card.flip=set;card.isOpen=()=>open;
+  set(false);
+  return card;
+}
+
+// ===== state =====
+const state={loaded:false,reviews:[],cur:null,view:store.get('rv-view')||'deck',type:'all',lesson:-1,order:null,idx:0,mode:'review',edited:new Set()};
+const current=()=>state.reviews.find(r=>r.id===state.cur)||state.reviews[0];
+function makeReview(data,file){
+  if(!data||typeof data!=='object'||!Array.isArray(data.cards))throw new Error('This file has no "cards" list.');
+  if(!Array.isArray(data.lessons)||!data.lessons.length)data.lessons=['Notes'];
+  if(!data.title)data.title=String(file).replace(/\.json$/,'');
+  return {id:slug(file),file,data,get title(){return this.data.title},get sub(){return this.data.subtitle||''},get lessons(){return this.data.lessons},get cards(){return this.data.cards}};
+}
+function filtered(){
+  const r=current();if(!r)return [];
+  let l=r.cards.map((c,i)=>({c,i}));
+  if(state.type!=='all')l=l.filter(x=>(TYPE_LABEL[x.c.type]?x.c.type:'example')===state.type);
+  if(state.lesson>=0)l=l.filter(x=>(x.c.lesson|0)-1===state.lesson);
+  if(state.order){const pos=new Map(state.order.map((v,k)=>[v,k]));l.sort((a,b)=>(pos.get(a.i)??1e9)-(pos.get(b.i)??1e9));}
+  return l;
+}
+function renderTabs(){
+  const nav=$('tabs');nav.replaceChildren();
+  state.reviews.forEach((r,k)=>{
+    const b=el('button','tab c'+((k%5)+1)+(r.local?' preview':''));b.type='button';
+    b.append(el('span','',r.title));
+    b.append(el('small','',(r.local?'Preview from your computer · ':state.edited.has(r.id)?'Edited, not uploaded · ':'')+`${r.cards.length} cards`));
+    b.setAttribute('aria-current',String(r.id===state.cur));
+    b.addEventListener('click',()=>{location.hash='review-'+r.id;});
+    nav.append(b);
+  });
+  nav.hidden=state.reviews.length<2;
+}
+function renderHead(){
+  const r=current();
+  $('title').textContent=r?r.title:'Math Review';$('sub').textContent=r?r.sub:'';document.title=(r?r.title+' · ':'')+'Math Review';
+  const ch=$('lessonChips');ch.replaceChildren();
+  if(r&&r.lessons.length>1){
+    [[-1,'All lessons'],...r.lessons.map((n,i)=>[i,`L${i+1} · ${n}`])].forEach(([v,lab])=>{
+      const b=el('button','chip',lab);b.type='button';b.setAttribute('aria-pressed',String(state.lesson===v));
+      b.addEventListener('click',()=>{state.lesson=v;state.idx=0;renderHead();renderBody();});ch.append(b);});
+  }
+  ch.hidden=!r||r.lessons.length<2;
+  document.querySelectorAll('#typeSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.type===state.type)));
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));
+  const nt=$('notice');nt.replaceChildren();
+  if(r&&state.edited.has(r.id)&&state.mode==='review'){
+    const n=el('div','note');n.append(el('div','',`You edited this review on this computer. Download ${r.file} and upload it to GitHub to keep the changes.`));
+    const d=el('button','btn sm primary','Download .json');d.type='button';d.addEventListener('click',()=>download(r));
+    const e=el('a','btn sm','Keep editing');e.href='#edit';
+    n.append(d,e);nt.append(n);
+  }
+}
+let deckCard=null;
+function renderBody(){
+  const r=current();const items=filtered();
+  $('empty').hidden=!r||items.length>0;
+  const isDeck=state.view==='deck';
+  $('deck').hidden=!isDeck||!items.length;$('grid').hidden=isDeck||!items.length;$('revealAll').hidden=isDeck;
+  if(!r)return;
+  if(isDeck){
+    if(state.idx>=items.length)state.idx=Math.max(0,items.length-1);
+    const it=items[state.idx];if(!it){$('deckCard').replaceChildren();return;}
+    deckCard=cardEl(it.c,r,`${state.idx+1} of ${items.length}`);
+    deckCard.onflip=v=>{$('flipBtn').textContent=v?'Hide answer':'Show answer';};
+    $('flipBtn').textContent='Show answer';
+    $('deckCard').replaceChildren(deckCard);
+    $('progBar').style.width=((state.idx+1)/items.length*100)+'%';
+    $('prevBtn').disabled=state.idx===0;$('nextBtn').disabled=state.idx>=items.length-1;
+  }else{
+    $('grid').replaceChildren(...items.map(x=>cardEl(x.c,r)));
+    $('revealAll').textContent='Show all answers';
+  }
+}
+function go(d){const n=filtered().length;state.idx=Math.max(0,Math.min(n-1,state.idx+d));renderBody();}
+
+// ===== routing =====
+function route(){
+  const h=location.hash.slice(1);
+  if(h.startsWith('review-')){const id=h.slice(7);if(state.reviews.some(r=>r.id===id)&&id!==state.cur){state.cur=id;state.lesson=-1;state.type='all';state.idx=0;state.order=null;}}
+  if(!current()&&state.reviews.length)state.cur=state.reviews[0].id;
+  state.mode=h==='edit'&&current()?'edit':h==='files'?'files':'review';
+  $('reviewView').hidden=state.mode!=='review'||!current();
+  $('viewSeg').hidden=state.mode!=='review';
+  $('editView').hidden=state.mode!=='edit';
+  $('filesView').hidden=state.mode!=='files'&&(state.reviews.length>0||!state.loaded);
+  $('editLink').hidden=!current();
+  renderTabs();renderHead();
+  if(state.mode==='review')renderBody();
+  if(state.mode==='edit')renderEditor();
+}
+addEventListener('hashchange',route);
+function showReview(id){if(location.hash==='#review-'+id)route();else location.hash='review-'+id;}
+
+// ===== controls =====
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{state.view=b.dataset.view;store.set('rv-view',state.view);renderHead();renderBody();}));
+document.querySelectorAll('#typeSeg button').forEach(b=>b.addEventListener('click',()=>{state.type=b.dataset.type;state.idx=0;renderHead();renderBody();}));
+$('shuffleBtn').addEventListener('click',()=>{const n=current().cards.length;const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}state.order=a;state.idx=0;renderBody();});
+$('prevBtn').addEventListener('click',()=>go(-1));
+$('nextBtn').addEventListener('click',()=>go(1));
+$('flipBtn').addEventListener('click',()=>{if(deckCard)deckCard.flip(!deckCard.isOpen());});
+$('revealAll').addEventListener('click',()=>{const cs=[...$('grid').children];const open=!cs.every(c=>c.isOpen());cs.forEach(c=>c.flip(open));$('revealAll').textContent=open?'Hide all answers':'Show all answers';});
+document.addEventListener('keydown',e=>{
+  if(state.mode!=='review'||state.view!=='deck'||$('deck').hidden)return;
+  const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||(t.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))))return;
+  if(e.key==='ArrowRight'){go(1);e.preventDefault();}
+  else if(e.key==='ArrowLeft'){go(-1);e.preventDefault();}
+  else if((e.key===' '||e.key==='Enter')&&deckCard&&t!==deckCard){deckCard.flip(!deckCard.isOpen());e.preventDefault();}
+});
+
+// ===== JSON out =====
+function pretty(x){
+  let s=JSON.stringify(x,null,2);
+  for(let i=0;i<4;i++)s=s.replace(/\[\s*([^\[\]\{\}]*?)\s*\]/g,(m,inner)=>'['+inner.split(/,\s*\n\s*/).join(', ')+']');
+  s=s.replace(/\[\s+(\[[^\{\}]*?\])\s+\]/g,(m,inner)=>'['+inner.replace(/\s*\n\s*/g,' ')+']');
+  return s+'\n';
+}
+async function download(r){
+  try{
+    const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;
+    if(dl){await dl.save({filename:r.file,data:pretty(r.data)});edMsg(`Saved ${r.file}. Upload it to the reviews folder on GitHub.`,'ok');return;}
+  }catch(e){edMsg('The download was cancelled or blocked. You can use Copy JSON instead.','warn');return;}
+  try{
+    const blob=new Blob([pretty(r.data)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=r.file;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    edMsg(`Downloaded ${r.file}. If nothing downloaded, use Copy JSON and paste it into the file on GitHub.`,'ok');
+  }catch(e){edMsg('Downloading didn’t work here. Use Copy JSON instead.','warn');}
+}
+const edMsg=(t,k)=>{const s=$('edStatus');s.textContent=t;s.className='status'+(k?' '+k:'');};
+
+// ===== editor =====
+const EXTRA_KEYS=['piecewise','answerPiecewise','graph','answerGraph','numberLine','answerNumberLine'];
+function markEdited(){const r=current();if(!r)return;state.edited.add(r.id);state.order=null;}
+function field(lab,val,onInput,opts={}){
+  const l=el('label','f',lab);
+  const inp=opts.area?el('textarea','field'+(opts.mono?' mono':'')):el('input','field');
+  if(!opts.area)inp.type='text';
+  inp.value=val;if(opts.rows)inp.rows=opts.rows;
+  inp.addEventListener('input',()=>{onInput(inp.value,inp);markEdited();});
+  l.append(inp);return l;
+}
+const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+function renderEditor(){
+  const r=current();if(!r)return;
+  $('edFile').value=r.file;$('edTitle').value=r.data.title||'';$('edSub').value=r.data.subtitle||'';$('edLessons').value=r.lessons.join('\n');$('edLessons').rows=Math.max(3,r.lessons.length+1);
+  const box=$('edCards');box.replaceChildren();
+  r.cards.forEach((c,i)=>box.append(editCard(r,c,i)));
+}
+function editCard(r,c,i){
+  const w=el('div','ed-card');
+  const head=el('div','ed-head');
+  head.append(el('h3','',`Card ${i+1}`));
+  const mk=(lab,fn,cls)=>{const b=el('button','btn sm'+(cls?' '+cls:''),lab);b.type='button';b.addEventListener('click',fn);return b;};
+  head.append(
+    mk('↑',()=>{if(i>0){[r.cards[i-1],r.cards[i]]=[r.cards[i],r.cards[i-1]];markEdited();renderEditor();}}),
+    mk('↓',()=>{if(i<r.cards.length-1){[r.cards[i+1],r.cards[i]]=[r.cards[i],r.cards[i+1]];markEdited();renderEditor();}}),
+    mk('Copy',()=>{r.cards.splice(i+1,0,JSON.parse(JSON.stringify(c)));markEdited();renderEditor();}),
+    mk('Delete',function(){if(this.dataset.armed){r.cards.splice(i,1);markEdited();renderEditor();}else{this.dataset.armed='1';this.textContent='Click again to delete';}},'danger'));
+  w.append(head);
+  const g=el('div','ed-grid');
+  const ls=el('label','f','Lesson');const sel=el('select','field');
+  r.lessons.forEach((n,k)=>{const o=el('option','',`${k+1} · ${n}`);o.value=k+1;sel.append(o);});
+  sel.value=String(c.lesson||1);sel.addEventListener('change',()=>{c.lesson=+sel.value;markEdited();});ls.append(sel);
+  const ts=el('label','f','Type');const tsel=el('select','field');
+  [['vocab','Vocab'],['rule','Rule / key idea'],['example','Example problem']].forEach(([v,n])=>{const o=el('option','',n);o.value=v;tsel.append(o);});
+  tsel.value=TYPE_LABEL[c.type]?c.type:'example';tsel.addEventListener('change',()=>{c.type=tsel.value;markEdited();});ts.append(tsel);
+  g.append(ls,ts);w.append(g);
+  w.append(field('Question (type ___ for each blank)',c.question||'',v=>{c.question=v;},{area:true,rows:2}));
+  w.append(field('Blank answers (one per line, in order)',list(c.blanks).join('\n'),v=>{const b=lines(v);if(b.length)c.blanks=b;else delete c.blanks;},{area:true,rows:Math.max(2,list(c.blanks).length+1)}));
+  w.append(field('Answer',c.answer||'',v=>{if(v.trim())c.answer=v;else delete c.answer;}));
+  w.append(field('Steps (one per line)',list(c.steps).join('\n'),v=>{const s=lines(v);if(s.length)c.steps=s;else delete c.steps;},{area:true,rows:Math.max(3,list(c.steps).length+1)}));
+  w.append(field('Hint or reminder (optional)',c.hint||'',v=>{if(v.trim())c.hint=v;else delete c.hint;}));
+  const ex={};EXTRA_KEYS.forEach(k=>{if(c[k]!=null)ex[k]=c[k];});
+  const det=el('details');const sum=el('summary','',Object.keys(ex).length?`Graphs & piecewise (${Object.keys(ex).join(', ')})`:'Graphs & piecewise (none)');det.append(sum);
+  det.append(el('p','muted small','Advanced. Graph lines are [x1, y1, x2, y2, end1, end2]. Ends: "a" arrow, "c" closed dot, "o" open dot, "" nothing. Points are [x, y, "c" or "o"].'));
+  const err=el('p','ed-err');err.hidden=true;
+  const ta=field('',Object.keys(ex).length?pretty(ex).trim():'{}',(v)=>{
+    try{const o=JSON.parse(v||'{}');if(!o||typeof o!=='object'||Array.isArray(o))throw 0;
+      EXTRA_KEYS.forEach(k=>{delete c[k];});Object.entries(o).forEach(([k,val])=>{if(EXTRA_KEYS.includes(k))c[k]=val;});err.hidden=true;}
+    catch(e){err.textContent='This isn’t valid JSON yet. Check for missing commas, quotes or brackets.';err.hidden=false;}
+  },{area:true,mono:true,rows:6});
+  det.append(ta,err);w.append(det);
+  return w;
+}
+$('edTitle').addEventListener('input',()=>{current().data.title=$('edTitle').value;markEdited();renderTabs();renderHead();});
+$('edSub').addEventListener('input',()=>{current().data.subtitle=$('edSub').value;markEdited();renderHead();});
+$('edLessons').addEventListener('change',()=>{const l=lines($('edLessons').value);current().data.lessons=l.length?l:['Notes'];markEdited();renderEditor();});
+$('edFile').addEventListener('change',()=>{let f=slug($('edFile').value)+'.json';current().file=f;$('edFile').value=f;});
+$('addCard').addEventListener('click',()=>{const r=current();r.cards.push({lesson:1,type:'example',question:'',answer:'',steps:[]});markEdited();renderEditor();
+  const last=$('edCards').lastElementChild;if(last){last.scrollIntoView({behavior:'smooth',block:'center'});const t=last.querySelector('textarea');if(t)t.focus({preventScroll:true});}});
+$('dlBtn').addEventListener('click',()=>download(current()));
+$('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pretty(current().data));edMsg('Copied. On GitHub, open the file, click the pencil, select everything, and paste.','ok');}catch(e){edMsg('Copying didn’t work here. Use Download instead.','warn');}});
+$('doneBtn').addEventListener('click',()=>showReview(current().id));
+
+// ===== files: preview a local file, start new =====
+const fMsg=(t,k)=>{const s=$('fStatus');s.textContent=t;s.className='status'+(k?' '+k:'');};
+$('openFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const r=makeReview(JSON.parse(await f.text()),f.name);r.local=true;
+    state.reviews=state.reviews.filter(x=>x.id!==r.id);state.reviews.push(r);
+    fMsg(`Opened ${f.name} with ${r.cards.length} cards. It shows only on this computer until you upload it to GitHub.`,'ok');
+    showReview(r.id);
+  }catch(err){fMsg(`Couldn’t read ${f.name}: ${err.message||'it isn’t valid JSON'}.`,'warn');}
+  e.target.value='';
+});
+$('newReview').addEventListener('click',()=>{
+  let n=1;while(state.reviews.some(r=>r.id==='new-review-'+n))n++;
+  const r=makeReview({title:'New review',subtitle:'',lessons:['Lesson 1'],cards:[{lesson:1,type:'vocab',question:'A ___ is …',blanks:['word']}]},`new-review-${n}.json`);
+  r.local=true;state.reviews.push(r);state.edited.add(r.id);state.cur=r.id;location.hash='edit';
+});
+
+// ===== load reviews from the reviews folder =====
+(async()=>{
+  // Look in the reviews folder first, then next to index.html (GitHub's file picker uploads files without their folder)
+  const BASES=['reviews/','','Reviews/'];
+  const getJSON=async p=>{const res=await fetch(p,{cache:'no-cache'});if(!res.ok)throw new Error('not found');return res.json();};
+  let names=null,base='reviews/';
+  for(const b of BASES){try{const idx=await getJSON(b+'index.json');const n=Array.isArray(idx)?idx:Array.isArray(idx&&idx.reviews)?idx.reviews:null;if(n){names=n;base=b;break;}}catch(e){}}
+  if(!names)names=['piecewise-absolute-value.json','unit-4-linear-equations.json'];
+  const loaded=await Promise.all(names.map(async n=>{
+    for(const b of [base,...BASES.filter(x=>x!==base)]){try{return makeReview(await getJSON(b+encodeURI(n)),n);}catch(e){}}
+    return {err:n};
+  }));
+  if(!loaded.some(x=>x&&!x.err)){
+    $('title').textContent='Math Review';
+    $('notice').replaceChildren(Object.assign(el('div','note'),{textContent:'Couldn’t find any review files. Put the reviews folder (with index.json inside) in the same place as index.html on GitHub. Opening index.html straight from your computer won’t load them either; use “Open a .json file to preview” below.'}));
+    state.loaded=true;route();return;
+  }
+  const bad=loaded.filter(x=>x&&x.err).map(x=>x.err);
+  state.reviews=loaded.filter(x=>x&&!x.err);state.loaded=true;
+  route();
+  if(bad.length)$('notice').append(Object.assign(el('div','note'),{textContent:`Couldn’t load: ${bad.join(', ')}. Check the file name in reviews/index.json, and that the file is valid JSON.`}));
+})();
+route();
+}
+</script>
+</body>
+</html>
